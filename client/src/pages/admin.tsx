@@ -412,7 +412,7 @@ export default function Admin() {
       product: {
         categoryId: productForm.categoryId,
         slug: productForm.slug,
-        price: productForm.price,
+        price: parseFloat(productForm.price) || 0,
         imageUrl: productForm.imageUrl,
         isActive: productForm.isActive,
         isFeatured: productForm.isFeatured,

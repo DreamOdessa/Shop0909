@@ -309,7 +309,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(newProduct);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        console.error("Validation errors:", error.errors);
+        console.error("=== VALIDATION ERRORS ===");
+        console.error(JSON.stringify(error.errors, null, 2));
+        error.errors.forEach((err, index) => {
+          console.error(`Error ${index + 1}:`, {
+            path: err.path,
+            message: err.message,
+            code: err.code,
+            received: (err as any).received
+          });
+        });
+        console.error("=========================");
         return res.status(400).json({ message: "Invalid product data", errors: error.errors });
       }
       console.error("Error creating product:", error);
