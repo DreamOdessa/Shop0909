@@ -34,6 +34,7 @@ export interface Translations {
   
   // Footer
   company_description: string;
+  company_name: string;
   products_section: string;
   support_section: string;
   contact_us: string;
@@ -97,6 +98,14 @@ export interface Translations {
   featured: string;
   sort_order: string;
   translations: string;
+  available_packages: string;
+  package_size: string;
+  
+  // Package sizes
+  package_50g: string;
+  package_100g: string;
+  package_500g: string;
+  package_1kg: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -134,6 +143,7 @@ export const translations: Record<Language, Translations> = {
     
     // Footer
     company_description: "Premium decorative chips and cocktail garnishments for professional bartenders and enthusiasts worldwide.",
+    company_name: "Dream",
     products_section: "Products",
     support_section: "Support",
     contact_us: "Contact Us",
@@ -197,6 +207,14 @@ export const translations: Record<Language, Translations> = {
     featured: "Featured",
     sort_order: "Sort Order",
     translations: "Translations",
+    available_packages: "Available Packages",
+    package_size: "Package Size",
+    
+    // Package sizes
+    package_50g: "50g",
+    package_100g: "100g",
+    package_500g: "500g",
+    package_1kg: "1kg",
   },
   ru: {
     // Navigation
@@ -232,6 +250,7 @@ export const translations: Record<Language, Translations> = {
     
     // Footer
     company_description: "Премиальные декоративные чипсы и украшения для коктейлей для профессиональных барменов и энтузиастов по всему миру.",
+    company_name: "Dream",
     products_section: "Товары",
     support_section: "Поддержка",
     contact_us: "Связаться с нами",
@@ -295,6 +314,14 @@ export const translations: Record<Language, Translations> = {
     featured: "Рекомендуемый",
     sort_order: "Порядок сортировки",
     translations: "Переводы",
+    available_packages: "Доступная фасовка",
+    package_size: "Размер фасовки",
+    
+    // Package sizes
+    package_50g: "50г",
+    package_100g: "100г",
+    package_500g: "500г",
+    package_1kg: "1кг",
   },
   ua: {
     // Navigation
@@ -330,6 +357,7 @@ export const translations: Record<Language, Translations> = {
     
     // Footer
     company_description: "Преміальні декоративні чіпси та прикраси для коктейлів для професійних барменів та ентузіастів по всьому світу.",
+    company_name: "Dream",
     products_section: "Товари",
     support_section: "Підтримка",
     contact_us: "Зв'язатися з нами",
@@ -393,6 +421,14 @@ export const translations: Record<Language, Translations> = {
     featured: "Рекомендований",
     sort_order: "Порядок сортування",
     translations: "Переклади",
+    available_packages: "Доступна фасовка",
+    package_size: "Розмір фасовки",
+    
+    // Package sizes
+    package_50g: "50г",
+    package_100g: "100г",
+    package_500g: "500г",
+    package_1kg: "1кг",
   },
 };
 

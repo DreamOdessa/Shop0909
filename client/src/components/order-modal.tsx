@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from "@/components/language-provider";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -13,15 +14,17 @@ interface OrderModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productId?: string;
+  availablePackages?: string[];
 }
 
-export function OrderModal({ open, onOpenChange, productId }: OrderModalProps) {
+export function OrderModal({ open, onOpenChange, productId, availablePackages = ['50г', '100г', '500г', '1кг'] }: OrderModalProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     customerName: "",
     customerPhone: "",
     customerComment: "",
+    packageSize: "",
   });
 
   const orderMutation = useMutation({
@@ -33,7 +36,7 @@ export function OrderModal({ open, onOpenChange, productId }: OrderModalProps) {
         title: "Success!",
         description: "Order request sent! We will contact you via Telegram.",
       });
-      setFormData({ customerName: "", customerPhone: "", customerComment: "" });
+      setFormData({ customerName: "", customerPhone: "", customerComment: "", packageSize: "" });
       onOpenChange(false);
     },
     onError: (error) => {
@@ -98,6 +101,28 @@ export function OrderModal({ open, onOpenChange, productId }: OrderModalProps) {
               placeholder="+380 XX XXX XXXX"
               disabled={orderMutation.isPending}
             />
+          </div>
+
+          <div>
+            <Label htmlFor="packageSize" className="block text-sm font-medium text-gray-700 mb-2">
+              {t('package_size')}
+            </Label>
+            <Select 
+              value={formData.packageSize} 
+              onValueChange={(value) => handleInputChange('packageSize', value)}
+              disabled={orderMutation.isPending}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder={t('package_size')} />
+              </SelectTrigger>
+              <SelectContent>
+                {availablePackages.map((pkg) => (
+                  <SelectItem key={pkg} value={pkg}>
+                    {pkg}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>

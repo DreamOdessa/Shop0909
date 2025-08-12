@@ -17,14 +17,16 @@ export default function Home() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string>();
+  const [selectedProductPackages, setSelectedProductPackages] = useState<string[]>([]);
   const { language, t } = useLanguage();
 
   const { data: likedProducts, isLoading: likesLoading } = useQuery({
     queryKey: ["/api/users/liked-products", { lang: language }],
   });
 
-  const handleOrderClick = (productId: string) => {
+  const handleOrderClick = (productId: string, availablePackages?: string[]) => {
     setSelectedProductId(productId);
+    setSelectedProductPackages(availablePackages || ['50г', '100г', '500г', '1кг']);
     setOrderModalOpen(true);
   };
 
@@ -61,6 +63,7 @@ export default function Home() {
         open={orderModalOpen}
         onOpenChange={setOrderModalOpen}
         productId={selectedProductId}
+        availablePackages={selectedProductPackages}
       />
 
       <Dialog open={favoritesModalOpen} onOpenChange={setFavoritesModalOpen}>

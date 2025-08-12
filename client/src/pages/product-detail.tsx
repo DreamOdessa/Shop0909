@@ -189,7 +189,7 @@ export default function ProductDetail() {
             </div>
 
             <div className="text-3xl font-bold text-primary">
-              ${product.price}
+              ₴{product.price}
             </div>
 
             <div>
@@ -242,6 +242,7 @@ export default function ProductDetail() {
         open={orderModalOpen}
         onOpenChange={setOrderModalOpen}
         productId={product?.id}
+        availablePackages={product?.availablePackages}
       />
     </div>
   );

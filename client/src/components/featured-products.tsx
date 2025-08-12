@@ -4,7 +4,7 @@ import { ProductCard } from "./product-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface FeaturedProductsProps {
-  onOrderClick: (productId: string) => void;
+  onOrderClick: (productId: string, availablePackages?: string[]) => void;
 }
 
 export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {

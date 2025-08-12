@@ -49,7 +49,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
           <div className="flex items-center">
             <Link href="/">
               <h1 className="text-2xl font-bold text-primary cursor-pointer">
-                ChipArt
+                {t('company_name')}
               </h1>
             </Link>
             <span className="ml-2 text-sm text-gray-500 hidden sm:block">

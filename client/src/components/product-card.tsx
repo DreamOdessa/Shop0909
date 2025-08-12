@@ -11,7 +11,7 @@ import { useLocation } from "wouter";
 
 interface ProductCardProps {
   product: any;
-  onOrderClick: (productId: string) => void;
+  onOrderClick: (productId: string, availablePackages?: string[]) => void;
 }
 
 export function ProductCard({ product, onOrderClick }: ProductCardProps) {
@@ -124,10 +124,10 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
         
         <div className="flex items-center justify-between">
           <span className="text-lg font-bold text-primary">
-            ${product.price}
+            ₴{product.price}
           </span>
           <Button
-            onClick={() => onOrderClick(product.id)}
+            onClick={() => onOrderClick(product.id, product.availablePackages)}
             className="bg-secondary hover:bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             {t('order_now')}

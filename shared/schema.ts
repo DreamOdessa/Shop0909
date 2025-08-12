@@ -68,6 +68,7 @@ export const products = pgTable("products", {
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   imageUrl: varchar("image_url"),
   galleryImages: text("gallery_images").array(),
+  availablePackages: text("available_packages").array().default(sql`ARRAY['50г', '100г', '500г', '1кг']`),
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
   sortOrder: integer("sort_order").default(0),
@@ -103,6 +104,7 @@ export const orders = pgTable("orders", {
   customerPhone: varchar("customer_phone", { length: 50 }).notNull(),
   customerComment: text("customer_comment"),
   productId: uuid("product_id").references(() => products.id),
+  packageSize: varchar("package_size", { length: 50 }),
   status: varchar("status").default("pending"), // pending, confirmed, completed, cancelled
   telegramSent: boolean("telegram_sent").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -189,6 +191,7 @@ export const insertOrderSchema = createInsertSchema(orders).pick({
   customerPhone: true,
   customerComment: true,
   productId: true,
+  packageSize: true,
 });
 
 export const insertProductLikeSchema = createInsertSchema(productLikes).pick({

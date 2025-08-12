@@ -83,6 +83,7 @@ interface ProductFormData {
   isActive: boolean;
   isFeatured: boolean;
   sortOrder: number;
+  availablePackages: string[];
   translations: {
     language: string;
     name: string;
@@ -130,6 +131,7 @@ export default function Admin() {
     isActive: true,
     isFeatured: false,
     sortOrder: 0,
+    availablePackages: ['50г', '100г', '500г', '1кг'],
     translations: [
       { language: "en", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
       { language: "ru", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
@@ -304,6 +306,7 @@ export default function Admin() {
       isActive: true,
       isFeatured: false,
       sortOrder: 0,
+      availablePackages: ['50г', '100г', '500г', '1кг'],
       translations: [
         { language: "en", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
         { language: "ru", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
@@ -338,6 +341,7 @@ export default function Admin() {
       isActive: product.isActive,
       isFeatured: product.isFeatured,
       sortOrder: product.sortOrder,
+      availablePackages: product.availablePackages || ['50г', '100г', '500г', '1кг'],
       translations: [
         { 
           language: "en", 
@@ -565,7 +569,7 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="price">{t('price')} ($)</Label>
+                            <Label htmlFor="price">{t('price')} (₴)</Label>
                             <Input
                               id="price"
                               type="number"
@@ -592,6 +596,36 @@ export default function Admin() {
                               value={productForm.sortOrder}
                               onChange={(e) => setProductForm(prev => ({ ...prev, sortOrder: parseInt(e.target.value) }))}
                             />
+                          </div>
+                          <div>
+                            <Label htmlFor="availablePackages">{t('available_packages')}</Label>
+                            <div className="space-y-2">
+                              {['50г', '100г', '500г', '1кг'].map((pkg) => (
+                                <div key={pkg} className="flex items-center space-x-2">
+                                  <input
+                                    type="checkbox"
+                                    id={`pkg-${pkg}`}
+                                    checked={productForm.availablePackages?.includes(pkg) || false}
+                                    onChange={(e) => {
+                                      const packages = productForm.availablePackages || [];
+                                      if (e.target.checked) {
+                                        setProductForm(prev => ({ 
+                                          ...prev, 
+                                          availablePackages: [...packages, pkg] 
+                                        }));
+                                      } else {
+                                        setProductForm(prev => ({ 
+                                          ...prev, 
+                                          availablePackages: packages.filter(p => p !== pkg) 
+                                        }));
+                                      }
+                                    }}
+                                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                                  />
+                                  <Label htmlFor={`pkg-${pkg}`}>{pkg}</Label>
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         </div>
 
