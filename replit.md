@@ -1,0 +1,84 @@
+# Overview
+
+ChipArt is a multilingual e-commerce platform for selling decorative cocktail garnishes and fruit chips. The application serves as both a customer-facing storefront and an admin management system. Built as a full-stack web application, it features a React frontend with shadcn/ui components and an Express.js backend with PostgreSQL database. The platform supports three languages (English, Russian, Ukrainian) and includes features like product management, user authentication, favorites system, and Telegram notifications for orders.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+The client uses a React-based Single Page Application (SPA) built with:
+- **Vite** as the build tool and development server
+- **Wouter** for lightweight client-side routing instead of React Router
+- **TanStack Query (React Query)** for server state management and API caching
+- **shadcn/ui** component library built on Radix UI primitives
+- **Tailwind CSS** for styling with a custom design system
+- **TypeScript** for type safety throughout the application
+
+The frontend follows a component-driven architecture with shared UI components, custom hooks for business logic, and a centralized query client for API interactions.
+
+## Backend Architecture
+The server is built with:
+- **Express.js** as the web framework
+- **Drizzle ORM** for database interactions with type-safe queries
+- **Neon PostgreSQL** as the primary database
+- **Replit Authentication** for user session management using OpenID Connect
+- **Express sessions** with PostgreSQL session storage
+
+The backend follows RESTful API conventions with centralized route handling and proper error management.
+
+## Database Design
+The database schema supports multilingual content through separate translation tables:
+- **Core entities**: users, categories, products, orders, product_likes
+- **Translation tables**: category_translations, product_translations
+- **Session management**: sessions table for user authentication
+- **Relational structure** linking products to categories and users to likes/orders
+
+## Authentication & Authorization
+- **Replit Auth integration** using OpenID Connect for secure user authentication
+- **Session-based authentication** with PostgreSQL session storage
+- **Role-based access control** with user roles (user, admin, editor)
+- **Secure cookie handling** with proper HTTP-only and secure flags
+
+## Internationalization (i18n)
+- **Multi-language support** for English, Russian, and Ukrainian
+- **Content translations** stored in database for dynamic content
+- **Client-side translation system** for UI text using a custom language provider
+- **Language switching** with context-based translation management
+
+## File Upload & Storage
+- **Google Cloud Storage** integration for image uploads
+- **Uppy.js** file upload components for enhanced user experience
+- **Image optimization** capabilities for web performance
+
+# External Dependencies
+
+## Core Services
+- **Neon Database** - Serverless PostgreSQL hosting for primary data storage
+- **Replit Authentication** - OAuth-based user authentication service
+- **Google Cloud Storage** - File storage and CDN for product images
+- **Telegram Bot API** - Order notification system for admin alerts
+
+## Development & Deployment
+- **Vite** - Frontend build tool and development server
+- **Replit Platform** - Development environment and deployment platform
+- **TypeScript** - Static type checking and enhanced developer experience
+
+## UI & Styling
+- **shadcn/ui** - Pre-built accessible React components
+- **Radix UI** - Headless UI component primitives
+- **Tailwind CSS** - Utility-first CSS framework
+- **Lucide React** - Icon library for consistent iconography
+
+## State Management & Data Fetching
+- **TanStack Query** - Server state management and caching
+- **Wouter** - Lightweight routing solution
+- **React Hook Form** - Form state management and validation
+- **Zod** - Runtime type validation and schema definition
+
+## Database & ORM
+- **Drizzle ORM** - Type-safe database toolkit
+- **Drizzle Kit** - Database migration and management tools
+- **@neondatabase/serverless** - Neon database driver for serverless environments

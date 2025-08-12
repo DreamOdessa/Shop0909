@@ -1,0 +1,1048 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { AuthModal } from "@/components/auth-modal";
+import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/components/language-provider";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+import {
+  Button
+} from "@/components/ui/button";
+import {
+  Input
+} from "@/components/ui/input";
+import {
+  Textarea
+} from "@/components/ui/textarea";
+import {
+  Label
+} from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Badge
+} from "@/components/ui/badge";
+import {
+  Skeleton
+} from "@/components/ui/skeleton";
+import {
+  Package,
+  Tags,
+  ShoppingCart,
+  Users,
+  Plus,
+  Edit,
+  Trash2,
+  Globe
+} from "lucide-react";
+
+interface ProductFormData {
+  categoryId: string;
+  slug: string;
+  price: string;
+  imageUrl: string;
+  isActive: boolean;
+  isFeatured: boolean;
+  sortOrder: number;
+  translations: {
+    language: string;
+    name: string;
+    description: string;
+    shortDescription: string;
+    seoTitle: string;
+    seoDescription: string;
+  }[];
+}
+
+interface CategoryFormData {
+  slug: string;
+  imageUrl: string;
+  isActive: boolean;
+  sortOrder: number;
+  translations: {
+    language: string;
+    name: string;
+    description: string;
+    seoTitle: string;
+    seoDescription: string;
+  }[];
+}
+
+export default function Admin() {
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { language, t } = useLanguage();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("products");
+  const [productDialogOpen, setProductDialogOpen] = useState(false);
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [editingCategory, setEditingCategory] = useState<any>(null);
+
+  // Form states
+  const [productForm, setProductForm] = useState<ProductFormData>({
+    categoryId: "",
+    slug: "",
+    price: "",
+    imageUrl: "",
+    isActive: true,
+    isFeatured: false,
+    sortOrder: 0,
+    translations: [
+      { language: "en", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
+      { language: "ru", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
+      { language: "ua", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" }
+    ]
+  });
+
+  const [categoryForm, setCategoryForm] = useState<CategoryFormData>({
+    slug: "",
+    imageUrl: "",
+    isActive: true,
+    sortOrder: 0,
+    translations: [
+      { language: "en", name: "", description: "", seoTitle: "", seoDescription: "" },
+      { language: "ru", name: "", description: "", seoTitle: "", seoDescription: "" },
+      { language: "ua", name: "", description: "", seoTitle: "", seoDescription: "" }
+    ]
+  });
+
+  // Check authentication and authorization
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+
+    if (!authLoading && isAuthenticated && user?.role !== 'admin' && user?.role !== 'editor') {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access the admin panel.",
+        variant: "destructive",
+      });
+      navigate('/');
+      return;
+    }
+  }, [authLoading, isAuthenticated, user, toast, navigate]);
+
+  // Data queries
+  const { data: productsData, isLoading: productsLoading } = useQuery({
+    queryKey: ["/api/products", { lang: language }],
+    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+  });
+
+  const { data: categories, isLoading: categoriesLoading } = useQuery({
+    queryKey: ["/api/categories", { lang: language }],
+    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+  });
+
+  const { data: ordersData, isLoading: ordersLoading } = useQuery({
+    queryKey: ["/api/admin/orders"],
+    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+  });
+
+  // Mutations
+  const createProductMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/admin/products", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Success", description: "Product created successfully" });
+      setProductDialogOpen(false);
+      resetProductForm();
+    },
+    onError: handleMutationError,
+  });
+
+  const updateProductMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest("PUT", `/api/admin/products/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Success", description: "Product updated successfully" });
+      setProductDialogOpen(false);
+      resetProductForm();
+    },
+    onError: handleMutationError,
+  });
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/admin/products/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Success", description: "Product deleted successfully" });
+    },
+    onError: handleMutationError,
+  });
+
+  const createCategoryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/admin/categories", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Success", description: "Category created successfully" });
+      setCategoryDialogOpen(false);
+      resetCategoryForm();
+    },
+    onError: handleMutationError,
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest("PUT", `/api/admin/categories/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Success", description: "Category updated successfully" });
+      setCategoryDialogOpen(false);
+      resetCategoryForm();
+    },
+    onError: handleMutationError,
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/admin/categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Success", description: "Category deleted successfully" });
+    },
+    onError: handleMutationError,
+  });
+
+  const updateOrderStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest("PUT", `/api/admin/orders/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      toast({ title: "Success", description: "Order status updated successfully" });
+    },
+    onError: handleMutationError,
+  });
+
+  function handleMutationError(error: any) {
+    if (isUnauthorizedError(error)) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+    toast({
+      title: t('error'),
+      description: error.message || "An error occurred",
+      variant: "destructive",
+    });
+  }
+
+  function resetProductForm() {
+    setProductForm({
+      categoryId: "",
+      slug: "",
+      price: "",
+      imageUrl: "",
+      isActive: true,
+      isFeatured: false,
+      sortOrder: 0,
+      translations: [
+        { language: "en", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
+        { language: "ru", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" },
+        { language: "ua", name: "", description: "", shortDescription: "", seoTitle: "", seoDescription: "" }
+      ]
+    });
+    setEditingProduct(null);
+  }
+
+  function resetCategoryForm() {
+    setCategoryForm({
+      slug: "",
+      imageUrl: "",
+      isActive: true,
+      sortOrder: 0,
+      translations: [
+        { language: "en", name: "", description: "", seoTitle: "", seoDescription: "" },
+        { language: "ru", name: "", description: "", seoTitle: "", seoDescription: "" },
+        { language: "ua", name: "", description: "", seoTitle: "", seoDescription: "" }
+      ]
+    });
+    setEditingCategory(null);
+  }
+
+  function handleEditProduct(product: any) {
+    setEditingProduct(product);
+    setProductForm({
+      categoryId: product.categoryId,
+      slug: product.slug,
+      price: product.price,
+      imageUrl: product.imageUrl || "",
+      isActive: product.isActive,
+      isFeatured: product.isFeatured,
+      sortOrder: product.sortOrder,
+      translations: [
+        { 
+          language: "en", 
+          name: product.translations?.find((t: any) => t.language === "en")?.name || "",
+          description: product.translations?.find((t: any) => t.language === "en")?.description || "",
+          shortDescription: product.translations?.find((t: any) => t.language === "en")?.shortDescription || "",
+          seoTitle: product.translations?.find((t: any) => t.language === "en")?.seoTitle || "",
+          seoDescription: product.translations?.find((t: any) => t.language === "en")?.seoDescription || ""
+        },
+        { 
+          language: "ru", 
+          name: product.translations?.find((t: any) => t.language === "ru")?.name || "",
+          description: product.translations?.find((t: any) => t.language === "ru")?.description || "",
+          shortDescription: product.translations?.find((t: any) => t.language === "ru")?.shortDescription || "",
+          seoTitle: product.translations?.find((t: any) => t.language === "ru")?.seoTitle || "",
+          seoDescription: product.translations?.find((t: any) => t.language === "ru")?.seoDescription || ""
+        },
+        { 
+          language: "ua", 
+          name: product.translations?.find((t: any) => t.language === "ua")?.name || "",
+          description: product.translations?.find((t: any) => t.language === "ua")?.description || "",
+          shortDescription: product.translations?.find((t: any) => t.language === "ua")?.shortDescription || "",
+          seoTitle: product.translations?.find((t: any) => t.language === "ua")?.seoTitle || "",
+          seoDescription: product.translations?.find((t: any) => t.language === "ua")?.seoDescription || ""
+        }
+      ]
+    });
+    setProductDialogOpen(true);
+  }
+
+  function handleEditCategory(category: any) {
+    setEditingCategory(category);
+    setCategoryForm({
+      slug: category.slug,
+      imageUrl: category.imageUrl || "",
+      isActive: category.isActive,
+      sortOrder: category.sortOrder,
+      translations: [
+        { 
+          language: "en", 
+          name: category.translations?.find((t: any) => t.language === "en")?.name || "",
+          description: category.translations?.find((t: any) => t.language === "en")?.description || "",
+          seoTitle: category.translations?.find((t: any) => t.language === "en")?.seoTitle || "",
+          seoDescription: category.translations?.find((t: any) => t.language === "en")?.seoDescription || ""
+        },
+        { 
+          language: "ru", 
+          name: category.translations?.find((t: any) => t.language === "ru")?.name || "",
+          description: category.translations?.find((t: any) => t.language === "ru")?.description || "",
+          seoTitle: category.translations?.find((t: any) => t.language === "ru")?.seoTitle || "",
+          seoDescription: category.translations?.find((t: any) => t.language === "ru")?.seoDescription || ""
+        },
+        { 
+          language: "ua", 
+          name: category.translations?.find((t: any) => t.language === "ua")?.name || "",
+          description: category.translations?.find((t: any) => t.language === "ua")?.description || "",
+          seoTitle: category.translations?.find((t: any) => t.language === "ua")?.seoTitle || "",
+          seoDescription: category.translations?.find((t: any) => t.language === "ua")?.seoDescription || ""
+        }
+      ]
+    });
+    setCategoryDialogOpen(true);
+  }
+
+  function handleSubmitProduct(e: React.FormEvent) {
+    e.preventDefault();
+    const data = {
+      product: {
+        categoryId: productForm.categoryId,
+        slug: productForm.slug,
+        price: productForm.price,
+        imageUrl: productForm.imageUrl,
+        isActive: productForm.isActive,
+        isFeatured: productForm.isFeatured,
+        sortOrder: productForm.sortOrder,
+      },
+      translations: productForm.translations,
+    };
+
+    if (editingProduct) {
+      updateProductMutation.mutate({ id: editingProduct.id, data });
+    } else {
+      createProductMutation.mutate(data);
+    }
+  }
+
+  function handleSubmitCategory(e: React.FormEvent) {
+    e.preventDefault();
+    const data = {
+      category: {
+        slug: categoryForm.slug,
+        imageUrl: categoryForm.imageUrl,
+        isActive: categoryForm.isActive,
+        sortOrder: categoryForm.sortOrder,
+      },
+      translations: categoryForm.translations,
+    };
+
+    if (editingCategory) {
+      updateCategoryMutation.mutate({ id: editingCategory.id, data });
+    } else {
+      createCategoryMutation.mutate(data);
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar 
+          onAuthOpen={() => setAuthModalOpen(true)}
+          onFavoritesOpen={() => setFavoritesModalOpen(true)}
+        />
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <Skeleton className="h-8 w-48 mx-auto mb-4" />
+            <Skeleton className="h-4 w-32 mx-auto" />
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || (user?.role !== 'admin' && user?.role !== 'editor')) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar 
+          onAuthOpen={() => setAuthModalOpen(true)}
+          onFavoritesOpen={() => setFavoritesModalOpen(true)}
+        />
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-primary mb-4">Access Denied</h1>
+            <p className="text-gray-600">You don't have permission to access this page.</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar 
+        onAuthOpen={() => setAuthModalOpen(true)}
+        onFavoritesOpen={() => setFavoritesModalOpen(true)}
+      />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-primary mb-2">{t('admin_panel')}</h1>
+          <p className="text-gray-600">Manage your products, categories, and orders</p>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="products" className="flex items-center gap-2">
+              <Package className="h-4 w-4" />
+              {t('products')}
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="flex items-center gap-2">
+              <Tags className="h-4 w-4" />
+              {t('categories')}
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="flex items-center gap-2">
+              <ShoppingCart className="h-4 w-4" />
+              {t('orders')}
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="flex items-center gap-2">
+              <Globe className="h-4 w-4" />
+              {t('languages')}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Products Tab */}
+          <TabsContent value="products" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>{t('product_management')}</CardTitle>
+                    <CardDescription>Manage your product catalog</CardDescription>
+                  </div>
+                  <Dialog open={productDialogOpen} onOpenChange={setProductDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button onClick={resetProductForm} className="bg-secondary hover:bg-yellow-500">
+                        <Plus className="h-4 w-4 mr-2" />
+                        {t('add_product')}
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>
+                          {editingProduct ? 'Edit Product' : 'Add New Product'}
+                        </DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleSubmitProduct} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="categoryId">Category</Label>
+                            <Select 
+                              value={productForm.categoryId} 
+                              onValueChange={(value) => setProductForm(prev => ({ ...prev, categoryId: value }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {categories?.map((category: any) => (
+                                  <SelectItem key={category.id} value={category.id}>
+                                    {category.translations?.find((t: any) => t.language === language)?.name ||
+                                     category.translations?.[0]?.name || 'Unnamed Category'}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor="slug">Slug</Label>
+                            <Input
+                              id="slug"
+                              value={productForm.slug}
+                              onChange={(e) => setProductForm(prev => ({ ...prev, slug: e.target.value }))}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="price">Price ($)</Label>
+                            <Input
+                              id="price"
+                              type="number"
+                              step="0.01"
+                              value={productForm.price}
+                              onChange={(e) => setProductForm(prev => ({ ...prev, price: e.target.value }))}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="imageUrl">Image URL</Label>
+                            <Input
+                              id="imageUrl"
+                              type="url"
+                              value={productForm.imageUrl}
+                              onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="sortOrder">Sort Order</Label>
+                            <Input
+                              id="sortOrder"
+                              type="number"
+                              value={productForm.sortOrder}
+                              onChange={(e) => setProductForm(prev => ({ ...prev, sortOrder: parseInt(e.target.value) }))}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold">Translations</h3>
+                          <Tabs defaultValue="en" className="w-full">
+                            <TabsList>
+                              <TabsTrigger value="en">English</TabsTrigger>
+                              <TabsTrigger value="ru">Russian</TabsTrigger>
+                              <TabsTrigger value="ua">Ukrainian</TabsTrigger>
+                            </TabsList>
+                            {['en', 'ru', 'ua'].map((lang) => (
+                              <TabsContent key={lang} value={lang} className="space-y-4">
+                                <div>
+                                  <Label>Name ({lang.toUpperCase()})</Label>
+                                  <Input
+                                    value={productForm.translations.find(t => t.language === lang)?.name || ''}
+                                    onChange={(e) => {
+                                      setProductForm(prev => ({
+                                        ...prev,
+                                        translations: prev.translations.map(t => 
+                                          t.language === lang ? { ...t, name: e.target.value } : t
+                                        )
+                                      }));
+                                    }}
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <Label>Short Description ({lang.toUpperCase()})</Label>
+                                  <Textarea
+                                    value={productForm.translations.find(t => t.language === lang)?.shortDescription || ''}
+                                    onChange={(e) => {
+                                      setProductForm(prev => ({
+                                        ...prev,
+                                        translations: prev.translations.map(t => 
+                                          t.language === lang ? { ...t, shortDescription: e.target.value } : t
+                                        )
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                                <div>
+                                  <Label>Description ({lang.toUpperCase()})</Label>
+                                  <Textarea
+                                    rows={4}
+                                    value={productForm.translations.find(t => t.language === lang)?.description || ''}
+                                    onChange={(e) => {
+                                      setProductForm(prev => ({
+                                        ...prev,
+                                        translations: prev.translations.map(t => 
+                                          t.language === lang ? { ...t, description: e.target.value } : t
+                                        )
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                              </TabsContent>
+                            ))}
+                          </Tabs>
+                        </div>
+
+                        <DialogFooter>
+                          <Button type="button" variant="outline" onClick={() => setProductDialogOpen(false)}>
+                            {t('cancel')}
+                          </Button>
+                          <Button 
+                            type="submit" 
+                            disabled={createProductMutation.isPending || updateProductMutation.isPending}
+                            className="bg-secondary hover:bg-yellow-500"
+                          >
+                            {editingProduct ? 'Update Product' : 'Create Product'}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {productsLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Image</TableHead>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {productsData?.products?.map((product: any) => {
+                        const translation = product.translations?.find((t: any) => t.language === language) || 
+                                          product.translations?.[0];
+                        return (
+                          <TableRow key={product.id}>
+                            <TableCell>
+                              <img
+                                src={product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100"}
+                                alt={translation?.name || "Product"}
+                                className="w-12 h-12 object-cover rounded-lg"
+                              />
+                            </TableCell>
+                            <TableCell className="font-medium">
+                              {translation?.name || "Unnamed Product"}
+                            </TableCell>
+                            <TableCell>
+                              {product.category?.translations?.find((t: any) => t.language === language)?.name ||
+                               product.category?.translations?.[0]?.name || "No Category"}
+                            </TableCell>
+                            <TableCell>${product.price}</TableCell>
+                            <TableCell>
+                              <Badge variant={product.isActive ? "default" : "secondary"}>
+                                {product.isActive ? t('active') : t('inactive')}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEditProduct(product)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                {user?.role === 'admin' && (
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => deleteProductMutation.mutate(product.id)}
+                                    disabled={deleteProductMutation.isPending}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Categories Tab */}
+          <TabsContent value="categories" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Category Management</CardTitle>
+                    <CardDescription>Organize your products into categories</CardDescription>
+                  </div>
+                  <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button onClick={resetCategoryForm} className="bg-secondary hover:bg-yellow-500">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Category
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>
+                          {editingCategory ? 'Edit Category' : 'Add New Category'}
+                        </DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleSubmitCategory} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="categorySlug">Slug</Label>
+                            <Input
+                              id="categorySlug"
+                              value={categoryForm.slug}
+                              onChange={(e) => setCategoryForm(prev => ({ ...prev, slug: e.target.value }))}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="categoryImageUrl">Image URL</Label>
+                            <Input
+                              id="categoryImageUrl"
+                              type="url"
+                              value={categoryForm.imageUrl}
+                              onChange={(e) => setCategoryForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="categorySortOrder">Sort Order</Label>
+                            <Input
+                              id="categorySortOrder"
+                              type="number"
+                              value={categoryForm.sortOrder}
+                              onChange={(e) => setCategoryForm(prev => ({ ...prev, sortOrder: parseInt(e.target.value) }))}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold">Translations</h3>
+                          <Tabs defaultValue="en" className="w-full">
+                            <TabsList>
+                              <TabsTrigger value="en">English</TabsTrigger>
+                              <TabsTrigger value="ru">Russian</TabsTrigger>
+                              <TabsTrigger value="ua">Ukrainian</TabsTrigger>
+                            </TabsList>
+                            {['en', 'ru', 'ua'].map((lang) => (
+                              <TabsContent key={lang} value={lang} className="space-y-4">
+                                <div>
+                                  <Label>Name ({lang.toUpperCase()})</Label>
+                                  <Input
+                                    value={categoryForm.translations.find(t => t.language === lang)?.name || ''}
+                                    onChange={(e) => {
+                                      setCategoryForm(prev => ({
+                                        ...prev,
+                                        translations: prev.translations.map(t => 
+                                          t.language === lang ? { ...t, name: e.target.value } : t
+                                        )
+                                      }));
+                                    }}
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <Label>Description ({lang.toUpperCase()})</Label>
+                                  <Textarea
+                                    rows={4}
+                                    value={categoryForm.translations.find(t => t.language === lang)?.description || ''}
+                                    onChange={(e) => {
+                                      setCategoryForm(prev => ({
+                                        ...prev,
+                                        translations: prev.translations.map(t => 
+                                          t.language === lang ? { ...t, description: e.target.value } : t
+                                        )
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                              </TabsContent>
+                            ))}
+                          </Tabs>
+                        </div>
+
+                        <DialogFooter>
+                          <Button type="button" variant="outline" onClick={() => setCategoryDialogOpen(false)}>
+                            {t('cancel')}
+                          </Button>
+                          <Button 
+                            type="submit" 
+                            disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
+                            className="bg-secondary hover:bg-yellow-500"
+                          >
+                            {editingCategory ? 'Update Category' : 'Create Category'}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {categoriesLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Image</TableHead>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Slug</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {categories?.map((category: any) => {
+                        const translation = category.translations?.find((t: any) => t.language === language) || 
+                                          category.translations?.[0];
+                        return (
+                          <TableRow key={category.id}>
+                            <TableCell>
+                              <img
+                                src={category.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100"}
+                                alt={translation?.name || "Category"}
+                                className="w-12 h-12 object-cover rounded-lg"
+                              />
+                            </TableCell>
+                            <TableCell className="font-medium">
+                              {translation?.name || "Unnamed Category"}
+                            </TableCell>
+                            <TableCell>{category.slug}</TableCell>
+                            <TableCell>
+                              <Badge variant={category.isActive ? "default" : "secondary"}>
+                                {category.isActive ? t('active') : t('inactive')}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEditCategory(category)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                {user?.role === 'admin' && (
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => deleteCategoryMutation.mutate(category.id)}
+                                    disabled={deleteCategoryMutation.isPending}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Orders Tab */}
+          <TabsContent value="orders" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order Management</CardTitle>
+                <CardDescription>View and manage customer orders</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {ordersLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : ordersData?.orders?.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Order ID</TableHead>
+                        <TableHead>Customer</TableHead>
+                        <TableHead>Phone</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ordersData.orders.map((order: any) => (
+                        <TableRow key={order.id}>
+                          <TableCell className="font-medium">
+                            {order.id.substring(0, 8)}...
+                          </TableCell>
+                          <TableCell>{order.customerName}</TableCell>
+                          <TableCell>{order.customerPhone}</TableCell>
+                          <TableCell>
+                            <Select
+                              value={order.status}
+                              onValueChange={(status) => updateOrderStatusMutation.mutate({ id: order.id, status })}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="confirmed">Confirmed</SelectItem>
+                                <SelectItem value="completed">Completed</SelectItem>
+                                <SelectItem value="cancelled">Cancelled</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                          <TableCell>
+                            {new Date(order.createdAt).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <Button variant="outline" size="sm">
+                              View Details
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No orders found</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Language Settings</CardTitle>
+                <CardDescription>Manage multilingual content</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg">
+                      <h3 className="font-semibold mb-2">English (EN)</h3>
+                      <p className="text-sm text-gray-600">Primary language</p>
+                      <Badge className="mt-2">Active</Badge>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h3 className="font-semibold mb-2">Russian (RU)</h3>
+                      <p className="text-sm text-gray-600">Secondary language</p>
+                      <Badge className="mt-2">Active</Badge>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h3 className="font-semibold mb-2">Ukrainian (UA)</h3>
+                      <p className="text-sm text-gray-600">Secondary language</p>
+                      <Badge className="mt-2">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <Footer />
+
+      <AuthModal 
+        open={authModalOpen} 
+        onOpenChange={setAuthModalOpen} 
+      />
+    </div>
+  );
+}

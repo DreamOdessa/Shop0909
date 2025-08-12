@@ -1,0 +1,355 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { 
+  insertOrderSchema, 
+  insertProductLikeSchema,
+  insertCategorySchema,
+  insertProductSchema,
+  insertCategoryTranslationSchema,
+  insertProductTranslationSchema
+} from "@shared/schema";
+import { z } from "zod";
+
+// Telegram Bot configuration
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_TOKEN;
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT;
+
+async function sendTelegramNotification(order: any) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.warn("Telegram configuration missing. Order notification not sent.");
+    return;
+  }
+
+  const message = `🛒 *New Order Received*
+
+👤 Customer: ${order.customerName}
+📞 Phone: ${order.customerPhone}
+💬 Comment: ${order.customerComment || 'No comment'}
+🆔 Order ID: ${order.id}
+📅 Date: ${new Date(order.createdAt).toLocaleString()}`;
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message,
+        parse_mode: 'Markdown',
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Telegram API error: ${response.statusText}`);
+    }
+
+    console.log('Telegram notification sent successfully');
+  } catch (error) {
+    console.error('Failed to send Telegram notification:', error);
+  }
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Public API routes
+
+  // Categories
+  app.get('/api/categories', async (req, res) => {
+    try {
+      const language = req.query.lang as string;
+      const categories = await storage.getCategories(language);
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  app.get('/api/categories/:slug', async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const language = req.query.lang as string;
+      const category = await storage.getCategoryBySlug(slug, language);
+      
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      res.json(category);
+    } catch (error) {
+      console.error("Error fetching category:", error);
+      res.status(500).json({ message: "Failed to fetch category" });
+    }
+  });
+
+  // Products
+  app.get('/api/products', async (req, res) => {
+    try {
+      const {
+        categoryId,
+        language,
+        featured,
+        search,
+        limit = "20",
+        offset = "0"
+      } = req.query;
+
+      const options = {
+        categoryId: categoryId as string,
+        language: language as string,
+        featured: featured === "true",
+        search: search as string,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      const result = await storage.getProducts(options);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.get('/api/products/:slug', async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const language = req.query.lang as string;
+      const product = await storage.getProductBySlug(slug, language);
+      
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      
+      res.json(product);
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      res.status(500).json({ message: "Failed to fetch product" });
+    }
+  });
+
+  // Product likes (authenticated)
+  app.post('/api/products/:id/like', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id: productId } = req.params;
+
+      const result = await storage.toggleProductLike(userId, productId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error toggling product like:", error);
+      res.status(500).json({ message: "Failed to toggle product like" });
+    }
+  });
+
+  app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const language = req.query.lang as string;
+      const products = await storage.getUserLikedProducts(userId, language);
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching liked products:", error);
+      res.status(500).json({ message: "Failed to fetch liked products" });
+    }
+  });
+
+  // Orders
+  app.post('/api/orders', async (req, res) => {
+    try {
+      const orderData = insertOrderSchema.parse(req.body);
+      const order = await storage.createOrder(orderData);
+      
+      // Send Telegram notification
+      await sendTelegramNotification(order);
+      
+      res.json(order);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid order data", errors: error.errors });
+      }
+      console.error("Error creating order:", error);
+      res.status(500).json({ message: "Failed to create order" });
+    }
+  });
+
+  // Admin routes (protected)
+  app.get('/api/admin/orders', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+      
+      const result = await storage.getOrders(limit, offset);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      res.status(500).json({ message: "Failed to fetch orders" });
+    }
+  });
+
+  app.put('/api/admin/orders/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      const order = await storage.updateOrderStatus(id, status);
+      res.json(order);
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      res.status(500).json({ message: "Failed to update order status" });
+    }
+  });
+
+  // Admin category management
+  app.post('/api/admin/categories', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { category, translations } = req.body;
+      const categoryData = insertCategorySchema.parse(category);
+      const translationsData = translations.map((t: any) => insertCategoryTranslationSchema.parse(t));
+      
+      const newCategory = await storage.createCategory(categoryData, translationsData);
+      res.json(newCategory);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      console.error("Error creating category:", error);
+      res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
+  app.put('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      const { category, translations } = req.body;
+      const translationsData = translations.map((t: any) => insertCategoryTranslationSchema.parse(t));
+      
+      const updatedCategory = await storage.updateCategory(id, category, translationsData);
+      res.json(updatedCategory);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      console.error("Error updating category:", error);
+      res.status(500).json({ message: "Failed to update category" });
+    }
+  });
+
+  app.delete('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      await storage.deleteCategory(id);
+      res.json({ message: "Category deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      res.status(500).json({ message: "Failed to delete category" });
+    }
+  });
+
+  // Admin product management
+  app.post('/api/admin/products', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { product, translations } = req.body;
+      const productData = insertProductSchema.parse(product);
+      const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
+      
+      const newProduct = await storage.createProduct(productData, translationsData);
+      res.json(newProduct);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+      }
+      console.error("Error creating product:", error);
+      res.status(500).json({ message: "Failed to create product" });
+    }
+  });
+
+  app.put('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'editor') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      const { product, translations } = req.body;
+      const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
+      
+      const updatedProduct = await storage.updateProduct(id, product, translationsData);
+      res.json(updatedProduct);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+      }
+      console.error("Error updating product:", error);
+      res.status(500).json({ message: "Failed to update product" });
+    }
+  });
+
+  app.delete('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      await storage.deleteProduct(id);
+      res.json({ message: "Product deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      res.status(500).json({ message: "Failed to delete product" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

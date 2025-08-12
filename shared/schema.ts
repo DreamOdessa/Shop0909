@@ -1,0 +1,217 @@
+import { sql } from "drizzle-orm";
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  varchar,
+  timestamp,
+  boolean,
+  decimal,
+  integer,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table (required for Replit Auth)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table (required for Replit Auth)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  role: varchar("role").default("user"), // user, admin, editor
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Categories table
+export const categories = pgTable("categories", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: varchar("slug", { length: 255 }).unique().notNull(),
+  imageUrl: varchar("image_url"),
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Category translations
+export const categoryTranslations = pgTable("category_translations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: uuid("category_id").references(() => categories.id, { onDelete: "cascade" }).notNull(),
+  language: varchar("language", { length: 2 }).notNull(), // en, ru, ua
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  seoTitle: varchar("seo_title"),
+  seoDescription: text("seo_description"),
+});
+
+// Products table
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: uuid("category_id").references(() => categories.id).notNull(),
+  slug: varchar("slug", { length: 255 }).unique().notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  imageUrl: varchar("image_url"),
+  galleryImages: text("gallery_images").array(),
+  isActive: boolean("is_active").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  sortOrder: integer("sort_order").default(0),
+  likesCount: integer("likes_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Product translations
+export const productTranslations = pgTable("product_translations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }).notNull(),
+  language: varchar("language", { length: 2 }).notNull(), // en, ru, ua
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  shortDescription: text("short_description"),
+  seoTitle: varchar("seo_title"),
+  seoDescription: text("seo_description"),
+});
+
+// Product likes
+export const productLikes = pgTable("product_likes", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }).notNull(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Orders table
+export const orders = pgTable("orders", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerName: varchar("customer_name", { length: 255 }).notNull(),
+  customerPhone: varchar("customer_phone", { length: 50 }).notNull(),
+  customerComment: text("customer_comment"),
+  productId: uuid("product_id").references(() => products.id),
+  status: varchar("status").default("pending"), // pending, confirmed, completed, cancelled
+  telegramSent: boolean("telegram_sent").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  productLikes: many(productLikes),
+}));
+
+export const categoriesRelations = relations(categories, ({ many }) => ({
+  products: many(products),
+  translations: many(categoryTranslations),
+}));
+
+export const categoryTranslationsRelations = relations(categoryTranslations, ({ one }) => ({
+  category: one(categories, {
+    fields: [categoryTranslations.categoryId],
+    references: [categories.id],
+  }),
+}));
+
+export const productsRelations = relations(products, ({ one, many }) => ({
+  category: one(categories, {
+    fields: [products.categoryId],
+    references: [categories.id],
+  }),
+  translations: many(productTranslations),
+  likes: many(productLikes),
+  orders: many(orders),
+}));
+
+export const productTranslationsRelations = relations(productTranslations, ({ one }) => ({
+  product: one(products, {
+    fields: [productTranslations.productId],
+    references: [products.id],
+  }),
+}));
+
+export const productLikesRelations = relations(productLikes, ({ one }) => ({
+  product: one(products, {
+    fields: [productLikes.productId],
+    references: [products.id],
+  }),
+  user: one(users, {
+    fields: [productLikes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const ordersRelations = relations(orders, ({ one }) => ({
+  product: one(products, {
+    fields: [orders.productId],
+    references: [products.id],
+  }),
+}));
+
+// Schema types
+export type UpsertUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = typeof categories.$inferInsert;
+
+export type CategoryTranslation = typeof categoryTranslations.$inferSelect;
+export type InsertCategoryTranslation = typeof categoryTranslations.$inferInsert;
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+
+export type ProductTranslation = typeof productTranslations.$inferSelect;
+export type InsertProductTranslation = typeof productTranslations.$inferInsert;
+
+export type ProductLike = typeof productLikes.$inferSelect;
+export type InsertProductLike = typeof productLikes.$inferInsert;
+
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = typeof orders.$inferInsert;
+
+// Validation schemas
+export const insertOrderSchema = createInsertSchema(orders).pick({
+  customerName: true,
+  customerPhone: true,
+  customerComment: true,
+  productId: true,
+});
+
+export const insertProductLikeSchema = createInsertSchema(productLikes).pick({
+  productId: true,
+});
+
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductSchema = createInsertSchema(products).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  likesCount: true,
+});
+
+export const insertCategoryTranslationSchema = createInsertSchema(categoryTranslations).omit({
+  id: true,
+});
+
+export const insertProductTranslationSchema = createInsertSchema(productTranslations).omit({
+  id: true,
+});

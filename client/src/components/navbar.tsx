@@ -1,0 +1,163 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Search, Heart, User, Menu, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/components/language-provider";
+import { Badge } from "@/components/ui/badge";
+import { useQuery } from "@tanstack/react-query";
+
+interface NavbarProps {
+  onAuthOpen: () => void;
+  onFavoritesOpen: () => void;
+}
+
+export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
+  const [location, navigate] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
+  const { user, isAuthenticated } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
+
+  const { data: likedProducts } = useQuery({
+    queryKey: ["/api/users/liked-products", { lang: language }],
+    enabled: isAuthenticated,
+  });
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  const handleLanguageChange = (lang: string) => {
+    setLanguage(lang as any);
+  };
+
+  return (
+    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <div className="flex items-center">
+            <Link href="/">
+              <h1 className="text-2xl font-bold text-primary cursor-pointer">
+                ChipArt
+              </h1>
+            </Link>
+            <span className="ml-2 text-sm text-gray-500 hidden sm:block">
+              Decorative Delights
+            </span>
+          </div>
+
+          {/* Search Bar */}
+          <div className="hidden md:flex flex-1 max-w-md mx-8">
+            <form onSubmit={handleSearch} className="relative w-full">
+              <Input
+                type="search"
+                placeholder={t('search_placeholder')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary focus:border-transparent"
+              />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            </form>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center space-x-4">
+            {/* Language Switcher */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="flex items-center space-x-1">
+                  <span className="uppercase">{language}</span>
+                  <ChevronDown className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => handleLanguageChange('en')}>
+                  EN
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleLanguageChange('ru')}>
+                  RU
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleLanguageChange('ua')}>
+                  UA
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Favorites */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onFavoritesOpen}
+              className="relative text-gray-700 hover:text-accent"
+            >
+              <Heart className="h-5 w-5" />
+              {likedProducts && likedProducts.length > 0 && (
+                <Badge 
+                  variant="destructive" 
+                  className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                >
+                  {likedProducts.length}
+                </Badge>
+              )}
+            </Button>
+
+            {/* User Menu */}
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <User className="h-5 w-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  {user?.role === 'admin' && (
+                    <DropdownMenuItem onClick={() => navigate('/admin')}>
+                      {t('admin_panel')}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => window.location.href = '/api/logout'}>
+                    {t('logout')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={onAuthOpen}>
+                <User className="h-5 w-5" />
+              </Button>
+            )}
+
+            {/* Mobile Menu */}
+            <Button variant="ghost" size="sm" className="md:hidden">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Search */}
+      <div className="md:hidden px-4 pb-4">
+        <form onSubmit={handleSearch} className="relative">
+          <Input
+            type="search"
+            placeholder={t('search_placeholder')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary focus:border-transparent"
+          />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+        </form>
+      </div>
+    </nav>
+  );
+}
