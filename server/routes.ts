@@ -299,6 +299,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { product, translations } = req.body;
       
+      console.log("Validating product data:", JSON.stringify(product, null, 2));
+      console.log("Validating translations data:", JSON.stringify(translations, null, 2));
+      
       const productData = insertProductSchema.parse(product);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
       
