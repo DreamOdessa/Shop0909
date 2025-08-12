@@ -299,7 +299,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { product, translations } = req.body;
       
-
+      console.log("=== DEBUG INFO ===");
+      console.log("Request body keys:", Object.keys(req.body));
+      console.log("Product keys:", Object.keys(product || {}));
+      console.log("Translations count:", translations?.length || 0);
+      console.log("First translation keys:", translations?.[0] ? Object.keys(translations[0]) : "none");
+      console.log("==================");
       
       const productData = insertProductSchema.parse(product);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
