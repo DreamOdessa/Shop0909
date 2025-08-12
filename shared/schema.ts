@@ -209,6 +209,10 @@ export const insertProductSchema = createInsertSchema(products).omit({
   createdAt: true,
   updatedAt: true,
   likesCount: true,
+}).extend({
+  price: z.union([z.string(), z.number()]).transform((val) => 
+    typeof val === 'string' ? parseFloat(val) : val
+  ),
 });
 
 export const insertCategoryTranslationSchema = createInsertSchema(categoryTranslations).omit({

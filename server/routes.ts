@@ -299,21 +299,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { product, translations } = req.body;
       
-      console.log("=== INCOMING DATA ===");
-      console.log("Product:", JSON.stringify(product, null, 2));
-      console.log("Translations:", JSON.stringify(translations, null, 2));
-      console.log("==================");
+
       
-      // Convert string numbers to proper types
-      const processedProduct = {
-        ...product,
-        price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
-        sortOrder: typeof product.sortOrder === 'string' ? parseInt(product.sortOrder) : product.sortOrder
-      };
-      
-      console.log("Processed product:", JSON.stringify(processedProduct, null, 2));
-      
-      const productData = insertProductSchema.parse(processedProduct);
+      const productData = insertProductSchema.parse(product);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
       
       const newProduct = await storage.createProduct(productData, translationsData);
