@@ -417,6 +417,7 @@ export default function Admin() {
         isActive: productForm.isActive,
         isFeatured: productForm.isFeatured,
         sortOrder: productForm.sortOrder,
+        availablePackages: productForm.availablePackages,
       },
       translations: productForm.translations,
     };

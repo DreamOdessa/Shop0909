@@ -298,6 +298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { product, translations } = req.body;
+      
       const productData = insertProductSchema.parse(product);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
       
@@ -305,6 +306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(newProduct);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation errors:", error.errors);
         return res.status(400).json({ message: "Invalid product data", errors: error.errors });
       }
       console.error("Error creating product:", error);
