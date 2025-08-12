@@ -221,4 +221,5 @@ export const insertCategoryTranslationSchema = createInsertSchema(categoryTransl
 
 export const insertProductTranslationSchema = createInsertSchema(productTranslations).omit({
   id: true,
+  productId: true,
 });
