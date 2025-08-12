@@ -102,7 +102,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
               className="relative text-gray-700 hover:text-accent"
             >
               <Heart className="h-5 w-5" />
-              {likedProducts && likedProducts.length > 0 && (
+              {Array.isArray(likedProducts) && likedProducts.length > 0 && (
                 <Badge 
                   variant="destructive" 
                   className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
@@ -121,7 +121,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  {user?.role === 'admin' && (
+                  {(user as any)?.role === 'admin' && (
                     <DropdownMenuItem onClick={() => navigate('/admin')}>
                       {t('admin_panel')}
                     </DropdownMenuItem>

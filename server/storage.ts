@@ -119,6 +119,8 @@ export class DatabaseStorage implements IStorage {
     if (categoryData.length === 0) return undefined;
 
     const category = categoryData[0].categories;
+    if (!category) return undefined;
+    
     const translations = categoryData
       .map(row => row.category_translations)
       .filter(t => t && (!language || t.language === language)) as CategoryTranslation[];
@@ -205,7 +207,7 @@ export class DatabaseStorage implements IStorage {
       const category = row.categories;
 
       if (!acc[product.id]) {
-        acc[product.id] = { ...product, translations: [], category };
+        acc[product.id] = { ...product, translations: [], category: category || undefined };
       }
 
       if (translation && (!language || translation.language === language)) {
@@ -242,12 +244,14 @@ export class DatabaseStorage implements IStorage {
     if (productData.length === 0) return undefined;
 
     const product = productData[0].products;
+    if (!product) return undefined;
+    
     const category = productData[0].categories;
     const translations = productData
       .map(row => row.product_translations)
       .filter(t => t && (!language || t.language === language)) as ProductTranslation[];
 
-    return { ...product, translations, category };
+    return { ...product, translations, category: category || undefined };
   }
 
   async createProduct(product: InsertProduct, translations: InsertProductTranslation[]): Promise<Product> {

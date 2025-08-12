@@ -163,7 +163,7 @@ export default function Admin() {
       return;
     }
 
-    if (!authLoading && isAuthenticated && user?.role !== 'admin' && user?.role !== 'editor') {
+    if (!authLoading && isAuthenticated && (user as any)?.role !== 'admin' && (user as any)?.role !== 'editor') {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access the admin panel.",
@@ -177,17 +177,17 @@ export default function Admin() {
   // Data queries
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ["/api/products", { lang: language }],
-    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+    enabled: isAuthenticated && ((user as any)?.role === 'admin' || (user as any)?.role === 'editor'),
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ["/api/categories", { lang: language }],
-    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+    enabled: isAuthenticated && ((user as any)?.role === 'admin' || (user as any)?.role === 'editor'),
   });
 
   const { data: ordersData, isLoading: ordersLoading } = useQuery({
     queryKey: ["/api/admin/orders"],
-    enabled: isAuthenticated && (user?.role === 'admin' || user?.role === 'editor'),
+    enabled: isAuthenticated && ((user as any)?.role === 'admin' || (user as any)?.role === 'editor'),
   });
 
   // Mutations
@@ -461,7 +461,7 @@ export default function Admin() {
     );
   }
 
-  if (!isAuthenticated || (user?.role !== 'admin' && user?.role !== 'editor')) {
+  if (!isAuthenticated || ((user as any)?.role !== 'admin' && (user as any)?.role !== 'editor')) {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar 
@@ -546,7 +546,7 @@ export default function Admin() {
                                 <SelectValue placeholder="Select category" />
                               </SelectTrigger>
                               <SelectContent>
-                                {categories?.map((category: any) => (
+                                {Array.isArray(categories) && categories.map((category: any) => (
                                   <SelectItem key={category.id} value={category.id}>
                                     {category.translations?.find((t: any) => t.language === language)?.name ||
                                      category.translations?.[0]?.name || 'Unnamed Category'}
@@ -691,7 +691,7 @@ export default function Admin() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {productsData?.products?.map((product: any) => {
+                      {(productsData as any)?.products?.map((product: any) => {
                         const translation = product.translations?.find((t: any) => t.language === language) || 
                                           product.translations?.[0];
                         return (
@@ -725,7 +725,7 @@ export default function Admin() {
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
-                                {user?.role === 'admin' && (
+                                {(user as any)?.role === 'admin' && (
                                   <Button
                                     variant="destructive"
                                     size="sm"
@@ -881,7 +881,7 @@ export default function Admin() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {categories?.map((category: any) => {
+                      {Array.isArray(categories) && categories.map((category: any) => {
                         const translation = category.translations?.find((t: any) => t.language === language) || 
                                           category.translations?.[0];
                         return (
@@ -911,7 +911,7 @@ export default function Admin() {
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
-                                {user?.role === 'admin' && (
+                                {(user as any)?.role === 'admin' && (
                                   <Button
                                     variant="destructive"
                                     size="sm"
@@ -947,7 +947,7 @@ export default function Admin() {
                       <Skeleton key={i} className="h-16 w-full" />
                     ))}
                   </div>
-                ) : ordersData?.orders?.length > 0 ? (
+                ) : (ordersData as any)?.orders?.length > 0 ? (
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -960,7 +960,7 @@ export default function Admin() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {ordersData.orders.map((order: any) => (
+                      {(ordersData as any).orders.map((order: any) => (
                         <TableRow key={order.id}>
                           <TableCell className="font-medium">
                             {order.id.substring(0, 8)}...

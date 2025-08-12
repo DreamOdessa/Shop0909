@@ -105,7 +105,7 @@ export default function Category() {
 
   const translation = category.translations?.find((t: any) => t.language === language) || 
                      category.translations?.[0];
-  const products = productsData?.products || [];
+  const products = productsData && Array.isArray((productsData as any).products) ? (productsData as any).products : [];
 
   return (
     <div className="min-h-screen bg-gray-50">

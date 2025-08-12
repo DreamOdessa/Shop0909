@@ -43,7 +43,7 @@ export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {
     );
   }
 
-  const products = productsData?.products || [];
+  const products = productsData && Array.isArray((productsData as any).products) ? (productsData as any).products : [];
 
   return (
     <section className="py-16 bg-gray-50">

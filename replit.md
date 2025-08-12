@@ -5,6 +5,7 @@ ChipArt is a multilingual e-commerce platform for selling decorative cocktail ga
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Preferred language: Russian - user prefers communication in Russian language.
 
 # System Architecture
 

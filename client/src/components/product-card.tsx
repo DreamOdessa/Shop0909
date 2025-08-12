@@ -29,7 +29,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
     enabled: isAuthenticated,
   });
 
-  const isLiked = likedProducts?.some((p: any) => p.id === product.id) || false;
+  const isLiked = Array.isArray(likedProducts) && likedProducts.some((p: any) => p.id === product.id) || false;
 
   const likeMutation = useMutation({
     mutationFn: async () => {
