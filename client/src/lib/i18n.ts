@@ -86,6 +86,17 @@ export interface Translations {
   status: string;
   active: string;
   inactive: string;
+  
+  // Admin form fields
+  slug: string;
+  category: string;
+  image_url: string;
+  short_description: string;
+  seo_title: string;
+  seo_description: string;
+  featured: string;
+  sort_order: string;
+  translations: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -175,6 +186,17 @@ export const translations: Record<Language, Translations> = {
     status: "Status",
     active: "Active",
     inactive: "Inactive",
+    
+    // Admin form fields
+    slug: "Slug",
+    category: "Category",
+    image_url: "Image URL",
+    short_description: "Short Description",
+    seo_title: "SEO Title",
+    seo_description: "SEO Description",
+    featured: "Featured",
+    sort_order: "Sort Order",
+    translations: "Translations",
   },
   ru: {
     // Navigation
@@ -262,6 +284,17 @@ export const translations: Record<Language, Translations> = {
     status: "Статус",
     active: "Активный",
     inactive: "Неактивный",
+    
+    // Admin form fields
+    slug: "Слаг",
+    category: "Категория",
+    image_url: "URL изображения",
+    short_description: "Краткое описание",
+    seo_title: "SEO заголовок",
+    seo_description: "SEO описание",
+    featured: "Рекомендуемый",
+    sort_order: "Порядок сортировки",
+    translations: "Переводы",
   },
   ua: {
     // Navigation
@@ -349,6 +382,17 @@ export const translations: Record<Language, Translations> = {
     status: "Статус",
     active: "Активний",
     inactive: "Неактивний",
+    
+    // Admin form fields
+    slug: "Слаг",
+    category: "Категорія",
+    image_url: "URL зображення",
+    short_description: "Короткий опис",
+    seo_title: "SEO заголовок",
+    seo_description: "SEO опис",
+    featured: "Рекомендований",
+    sort_order: "Порядок сортування",
+    translations: "Переклади",
   },
 };
 

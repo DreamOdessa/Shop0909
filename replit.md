@@ -6,6 +6,7 @@ ChipArt is a multilingual e-commerce platform for selling decorative cocktail ga
 
 Preferred communication style: Simple, everyday language.
 Preferred language: Russian - user prefers communication in Russian language.
+Interface language: Ukrainian - Ukrainian is the default/primary interface language for the application, with Russian and English as secondary language options for convenience.
 
 # System Architecture
 

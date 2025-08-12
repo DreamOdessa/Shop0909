@@ -531,19 +531,19 @@ export default function Admin() {
                     <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
                       <DialogHeader>
                         <DialogTitle>
-                          {editingProduct ? 'Edit Product' : 'Add New Product'}
+                          {editingProduct ? `{t('edit')} {t('products')}` : `{t('add_product')}`}
                         </DialogTitle>
                       </DialogHeader>
                       <form onSubmit={handleSubmitProduct} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <Label htmlFor="categoryId">Category</Label>
+                            <Label htmlFor="categoryId">{t('category')}</Label>
                             <Select 
                               value={productForm.categoryId} 
                               onValueChange={(value) => setProductForm(prev => ({ ...prev, categoryId: value }))}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Select category" />
+                                <SelectValue placeholder={t('category')} />
                               </SelectTrigger>
                               <SelectContent>
                                 {Array.isArray(categories) && categories.map((category: any) => (
@@ -556,7 +556,7 @@ export default function Admin() {
                             </Select>
                           </div>
                           <div>
-                            <Label htmlFor="slug">Slug</Label>
+                            <Label htmlFor="slug">{t('slug')}</Label>
                             <Input
                               id="slug"
                               value={productForm.slug}
@@ -565,7 +565,7 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="price">Price ($)</Label>
+                            <Label htmlFor="price">{t('price')} ($)</Label>
                             <Input
                               id="price"
                               type="number"
@@ -576,7 +576,7 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="imageUrl">Image URL</Label>
+                            <Label htmlFor="imageUrl">{t('image_url')}</Label>
                             <Input
                               id="imageUrl"
                               type="url"
@@ -585,7 +585,7 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="sortOrder">Sort Order</Label>
+                            <Label htmlFor="sortOrder">{t('sort_order')}</Label>
                             <Input
                               id="sortOrder"
                               type="number"
@@ -596,17 +596,17 @@ export default function Admin() {
                         </div>
 
                         <div className="space-y-4">
-                          <h3 className="text-lg font-semibold">Translations</h3>
-                          <Tabs defaultValue="en" className="w-full">
+                          <h3 className="text-lg font-semibold">{t('translations')}</h3>
+                          <Tabs defaultValue="ua" className="w-full">
                             <TabsList>
+                              <TabsTrigger value="ua">Українська</TabsTrigger>
+                              <TabsTrigger value="ru">Русский</TabsTrigger>
                               <TabsTrigger value="en">English</TabsTrigger>
-                              <TabsTrigger value="ru">Russian</TabsTrigger>
-                              <TabsTrigger value="ua">Ukrainian</TabsTrigger>
                             </TabsList>
                             {['en', 'ru', 'ua'].map((lang) => (
                               <TabsContent key={lang} value={lang} className="space-y-4">
                                 <div>
-                                  <Label>Name ({lang.toUpperCase()})</Label>
+                                  <Label>{t('name')} ({lang.toUpperCase()})</Label>
                                   <Input
                                     value={productForm.translations.find(t => t.language === lang)?.name || ''}
                                     onChange={(e) => {
@@ -621,7 +621,7 @@ export default function Admin() {
                                   />
                                 </div>
                                 <div>
-                                  <Label>Short Description ({lang.toUpperCase()})</Label>
+                                  <Label>{t('short_description')} ({lang.toUpperCase()})</Label>
                                   <Textarea
                                     value={productForm.translations.find(t => t.language === lang)?.shortDescription || ''}
                                     onChange={(e) => {
@@ -635,7 +635,7 @@ export default function Admin() {
                                   />
                                 </div>
                                 <div>
-                                  <Label>Description ({lang.toUpperCase()})</Label>
+                                  <Label>{t('description')} ({lang.toUpperCase()})</Label>
                                   <Textarea
                                     rows={4}
                                     value={productForm.translations.find(t => t.language === lang)?.description || ''}
@@ -801,17 +801,17 @@ export default function Admin() {
                         </div>
 
                         <div className="space-y-4">
-                          <h3 className="text-lg font-semibold">Translations</h3>
-                          <Tabs defaultValue="en" className="w-full">
+                          <h3 className="text-lg font-semibold">{t('translations')}</h3>
+                          <Tabs defaultValue="ua" className="w-full">
                             <TabsList>
+                              <TabsTrigger value="ua">Українська</TabsTrigger>
+                              <TabsTrigger value="ru">Русский</TabsTrigger>
                               <TabsTrigger value="en">English</TabsTrigger>
-                              <TabsTrigger value="ru">Russian</TabsTrigger>
-                              <TabsTrigger value="ua">Ukrainian</TabsTrigger>
                             </TabsList>
                             {['en', 'ru', 'ua'].map((lang) => (
                               <TabsContent key={lang} value={lang} className="space-y-4">
                                 <div>
-                                  <Label>Name ({lang.toUpperCase()})</Label>
+                                  <Label>{t('name')} ({lang.toUpperCase()})</Label>
                                   <Input
                                     value={categoryForm.translations.find(t => t.language === lang)?.name || ''}
                                     onChange={(e) => {
@@ -826,7 +826,7 @@ export default function Admin() {
                                   />
                                 </div>
                                 <div>
-                                  <Label>Description ({lang.toUpperCase()})</Label>
+                                  <Label>{t('description')} ({lang.toUpperCase()})</Label>
                                   <Textarea
                                     rows={4}
                                     value={categoryForm.translations.find(t => t.language === lang)?.description || ''}
