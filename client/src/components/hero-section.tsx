@@ -40,7 +40,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
             <img 
               src="/attached_assets/IMG_4533 (2)_1755060182602.PNG" 
               alt="Dream Logo" 
-              className="h-24 md:h-32 w-auto mx-auto"
+              className="h-32 md:h-40 lg:h-48 w-auto mx-auto"
             />
           </div>
 

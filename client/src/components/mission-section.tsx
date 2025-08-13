@@ -28,7 +28,7 @@ export function MissionSection() {
   }, []);
 
   return (
-    <section id="mission-section" className="py-20 bg-gradient-to-br from-gray-50 to-white">
+    <section id="mission-section" className="py-20 bg-white relative -mt-20 pt-40 rounded-t-[3rem] shadow-2xl">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           {/* Mission title */}

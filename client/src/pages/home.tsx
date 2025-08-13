@@ -45,20 +45,23 @@ export default function Home() {
       
       <HeroSection onShopNow={handleShopNow} />
       
-      <MissionSection />
-      
-      <div id="featured-products">
-        <ProductsGallery 
-          title="наші вкуси"
-          onOrderClick={handleOrderClick}
-        />
+      {/* Content sections with overlay effect */}
+      <div className="relative z-10">
+        <MissionSection />
+        
+        <div id="featured-products">
+          <ProductsGallery 
+            title="наші вкуси"
+            onOrderClick={handleOrderClick}
+          />
+        </div>
+        
+        <CategoriesGrid />
+        
+        <Newsletter />
+        
+        <Footer />
       </div>
-      
-      <CategoriesGrid />
-      
-      <Newsletter />
-      
-      <Footer />
 
       <AuthModal 
         open={authModalOpen} 
