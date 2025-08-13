@@ -362,13 +362,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { category, translations } = req.body;
       
-      // Auto-generate slug if not provided
-      if (!category.slug && translations?.length > 0) {
-        const firstTranslation = translations[0];
-        category.slug = generateSlug(firstTranslation.name);
+      console.log('Received category data:', JSON.stringify({ category, translations }, null, 2));
+      
+      // Auto-generate slug from Ukrainian translation name
+      let slug = category.slug;
+      if (!slug && translations?.length > 0) {
+        const uaTranslation = translations.find((t: any) => t.language === 'ua') || translations[0];
+        slug = generateSlug(uaTranslation.name);
+        console.log('Generated slug:', slug, 'from name:', uaTranslation.name);
       }
       
-      const categoryWithSlug = { ...category, slug: category.slug };
+      const categoryWithSlug = { ...category, slug };
+      console.log('Category with slug:', categoryWithSlug);
+      
       const categoryData = insertCategorySchema.parse(categoryWithSlug);
       const translationsData = translations.map((t: any) => insertCategoryTranslationSchema.parse(t));
       
@@ -376,6 +382,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(newCategory);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", error.errors);
         return res.status(400).json({ message: "Invalid category data", errors: error.errors });
       }
       console.error("Error creating category:", error);
