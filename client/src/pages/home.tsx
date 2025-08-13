@@ -60,7 +60,7 @@ export default function Home() {
       {/* Products Section */}
       <div className="relative z-10 shadow-xl overflow-hidden">
         {/* Background with parallax effect */}
-        <div className="absolute z-0" style={{ top: '-400px', left: '0', right: '0', height: 'calc(100% + 800px)' }}>
+        <div className="absolute z-0" style={{ top: '-600px', left: '0', right: '0', height: 'calc(100% + 1000px)' }}>
           <img 
             src="/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg" 
             alt="Fruits background"
