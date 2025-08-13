@@ -57,9 +57,9 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <img 
-              src="/attached_assets/IMG_4533 (2)_1755060182602.PNG" 
+              src="/attached_assets/лого_1755062314440.png" 
               alt="Dream Logo" 
-              className="h-32 md:h-40 lg:h-48 w-auto mx-auto"
+              className="h-32 md:h-40 lg:h-48 w-auto mx-auto drop-shadow-xl"
             />
           </div>
 
