@@ -157,23 +157,25 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
   const currentPrice = getPackagePrice(selectedPackage);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow group">
-      <div className="relative">
+    <div className="card-hover bg-white rounded-3xl shadow-lg overflow-hidden group border border-gray-100">
+      <div className="relative aspect-square overflow-hidden">
         <img
           src={product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300"}
           alt={translation?.name || "Product"}
-          className="w-full h-48 object-cover rounded-t-xl"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
+        
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         
         <Button
           variant="ghost"
           size="sm"
           onClick={handleLikeClick}
           disabled={likeMutation.isPending}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white rounded-full p-0 flex items-center justify-center transition-colors"
+          className="absolute top-4 right-4 w-10 h-10 bg-white/90 hover:bg-white rounded-full p-0 flex items-center justify-center transition-all duration-300 hover:scale-110"
         >
           <Heart 
-            className={`h-4 w-4 transition-colors ${
+            className={`h-5 w-5 transition-colors ${
               isLiked ? 'fill-accent text-accent' : 'text-gray-600 hover:text-accent'
             }`}
           />
@@ -181,19 +183,26 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
 
         <button
           onClick={handleQuickView}
-          className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors opacity-0 group-hover:opacity-100 flex items-center justify-center"
+          className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center"
         >
-          <span className="bg-white text-primary px-4 py-2 rounded-lg font-medium">
+          <span className="bg-white/95 text-primary px-6 py-3 rounded-full font-semibold backdrop-blur-sm">
             {t('quick_view')}
           </span>
         </button>
+
+        {/* Price badge */}
+        <div className="absolute bottom-4 left-4 bg-white/95 rounded-full px-4 py-2 backdrop-blur-sm">
+          <span className="text-sm font-bold text-primary">
+            ₴{(currentPrice * quantity).toFixed(2)}
+          </span>
+        </div>
       </div>
 
-      <div className="p-4">
-        <h3 className="font-semibold text-primary mb-2">
+      <div className="p-6">
+        <h3 className="font-bold text-xl text-primary mb-2 leading-tight">
           {translation?.name || "Product"}
         </h3>
-        <p className="text-sm text-gray-600 mb-3">
+        <p className="text-sm text-gray-600 mb-4 leading-relaxed">
           {translation?.shortDescription || translation?.description || ""}
         </p>
         
@@ -253,23 +262,28 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           </span>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           <Button
             onClick={handleAddToCart}
             disabled={addToCartMutation.isPending}
-            className="w-full bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2"
+            className="btn-modern w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-full font-semibold flex items-center justify-center gap-2"
           >
-            <ShoppingCart className="h-4 w-4" />
+            <ShoppingCart className="h-5 w-5" />
             {addToCartMutation.isPending ? t('loading') : t('add_to_cart')}
           </Button>
           
           <Button
             onClick={() => onOrderClick(product.id, product.availablePackages)}
             variant="outline"
-            className="w-full"
+            className="w-full py-3 rounded-full font-semibold border-2 border-secondary text-secondary hover:bg-secondary hover:text-white transition-colors"
           >
             {t('order_now')}
           </Button>
+        </div>
+        
+        <div className="mt-4 flex items-center justify-between text-xs text-gray-500">
+          <span>{product.likesCount} лайків</span>
+          <span className="text-secondary font-semibold">натуральний</span>
         </div>
       </div>
     </div>

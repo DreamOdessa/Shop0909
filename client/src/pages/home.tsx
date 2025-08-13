@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { CategoriesGrid } from "@/components/categories-grid";
-import { FeaturedProducts } from "@/components/featured-products";
+import { ProductsGallery } from "@/components/products-gallery";
+import { MissionSection } from "@/components/mission-section";
 import { Newsletter } from "@/components/newsletter";
 import { Footer } from "@/components/footer";
 import { AuthModal } from "@/components/auth-modal";
@@ -36,7 +37,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Navbar 
         onAuthOpen={() => setAuthModalOpen(true)}
         onFavoritesOpen={() => setFavoritesModalOpen(true)}
@@ -44,11 +45,16 @@ export default function Home() {
       
       <HeroSection onShopNow={handleShopNow} />
       
-      <CategoriesGrid />
+      <MissionSection />
       
       <div id="featured-products">
-        <FeaturedProducts onOrderClick={handleOrderClick} />
+        <ProductsGallery 
+          title="наші вкуси"
+          onOrderClick={handleOrderClick}
+        />
       </div>
+      
+      <CategoriesGrid />
       
       <Newsletter />
       
