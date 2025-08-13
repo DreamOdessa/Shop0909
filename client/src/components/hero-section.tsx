@@ -9,19 +9,38 @@ interface HeroSectionProps {
 export function HeroSection({ onShopNow }: HeroSectionProps) {
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
     setIsVisible(true);
+    
+    // Parallax scroll effect with throttling for better performance
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setScrollY(window.scrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image */}
+      {/* Background image with parallax effect */}
       <div className="absolute inset-0">
         <img 
           src="/attached_assets/IMG_6939 (3)_1755061636856.PNG" 
           alt="Cocktails background"
-          className="w-full h-full object-cover"
+          className="w-full h-[130%] object-cover will-change-transform"
+          style={{
+            transform: `translate3d(0, ${scrollY * 0.3}px, 0)`,
+          }}
         />
         <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/10 to-white/30"></div>
