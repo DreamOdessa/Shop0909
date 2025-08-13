@@ -174,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product likes (authenticated)
   app.post('/api/products/:id/like', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       const { id: productId } = req.params;
 
       const result = await storage.toggleProductLike(userId, productId);
@@ -187,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       const language = req.query.lang as string;
       const products = await storage.getUserLikedProducts(userId, language);
       res.json(products);
@@ -198,10 +198,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cart routes
-  app.get('/api/cart', async (req, res) => {
+  app.get('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       
       const cartItems = await storage.getCartItems(sessionId, userId);
       res.json(cartItems);
@@ -211,10 +211,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/cart', async (req, res) => {
+  app.post('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       const { productId, packageSize, quantity = 1 } = req.body;
       
       const cartItem = await storage.addToCart({
@@ -256,10 +256,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/cart', async (req, res) => {
+  app.delete('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       
       await storage.clearCart(sessionId, userId);
       res.json({ message: "Cart cleared" });
@@ -368,7 +368,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         category.slug = generateSlug(firstTranslation.name);
       }
       
-      const categoryData = insertCategorySchema.parse(category);
+      const categoryWithSlug = { ...category, slug: category.slug };
+      const categoryData = insertCategorySchema.parse(categoryWithSlug);
       const translationsData = translations.map((t: any) => insertCategoryTranslationSchema.parse(t));
       
       const newCategory = await storage.createCategory(categoryData, translationsData);
@@ -436,7 +437,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         product.slug = generateSlug(firstTranslation.name);
       }
       
-      const productData = insertProductSchema.parse(product);
+      const productWithSlug = { ...product, slug: product.slug };
+      const productData = insertProductSchema.parse(productWithSlug);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
       
       const newProduct = await storage.createProduct(productData, translationsData);

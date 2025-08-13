@@ -79,7 +79,6 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 
 interface ProductFormData {
   categoryId: string;
-  slug: string;
   price: string;
   imageUrl: string;
   isActive: boolean;
@@ -97,7 +96,6 @@ interface ProductFormData {
 }
 
 interface CategoryFormData {
-  slug: string;
   imageUrl: string;
   isActive: boolean;
   sortOrder: number;
@@ -127,7 +125,6 @@ export default function Admin() {
   // Form states
   const [productForm, setProductForm] = useState<ProductFormData>({
     categoryId: "",
-    slug: "",
     price: "",
     imageUrl: "",
     isActive: true,
@@ -142,7 +139,6 @@ export default function Admin() {
   });
 
   const [categoryForm, setCategoryForm] = useState<CategoryFormData>({
-    slug: "",
     imageUrl: "",
     isActive: true,
     sortOrder: 0,
@@ -302,7 +298,6 @@ export default function Admin() {
   function resetProductForm() {
     setProductForm({
       categoryId: "",
-      slug: "",
       price: "",
       imageUrl: "",
       isActive: true,
@@ -320,7 +315,6 @@ export default function Admin() {
 
   function resetCategoryForm() {
     setCategoryForm({
-      slug: "",
       imageUrl: "",
       isActive: true,
       sortOrder: 0,
@@ -337,7 +331,6 @@ export default function Admin() {
     setEditingProduct(product);
     setProductForm({
       categoryId: product.categoryId,
-      slug: product.slug,
       price: product.price,
       imageUrl: product.imageUrl || "",
       isActive: product.isActive,
@@ -377,7 +370,6 @@ export default function Admin() {
   function handleEditCategory(category: any) {
     setEditingCategory(category);
     setCategoryForm({
-      slug: category.slug,
       imageUrl: category.imageUrl || "",
       isActive: category.isActive,
       sortOrder: category.sortOrder,
@@ -413,7 +405,7 @@ export default function Admin() {
     const data = {
       product: {
         categoryId: productForm.categoryId,
-        slug: productForm.slug,
+
         price: parseFloat(productForm.price) || 0,
         imageUrl: productForm.imageUrl,
         isActive: productForm.isActive,
@@ -435,7 +427,7 @@ export default function Admin() {
     e.preventDefault();
     const data = {
       category: {
-        slug: categoryForm.slug,
+
         imageUrl: categoryForm.imageUrl,
         isActive: categoryForm.isActive,
         sortOrder: categoryForm.sortOrder,
@@ -562,15 +554,7 @@ export default function Admin() {
                               </SelectContent>
                             </Select>
                           </div>
-                          <div>
-                            <Label htmlFor="slug">{t('slug')}</Label>
-                            <Input
-                              id="slug"
-                              value={productForm.slug}
-                              onChange={(e) => setProductForm(prev => ({ ...prev, slug: e.target.value }))}
-                              required
-                            />
-                          </div>
+
                           <div>
                             <Label htmlFor="price">{t('price')} (₴)</Label>
                             <Input
@@ -832,15 +816,7 @@ export default function Admin() {
                       </DialogHeader>
                       <form onSubmit={handleSubmitCategory} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="categorySlug">Slug</Label>
-                            <Input
-                              id="categorySlug"
-                              value={categoryForm.slug}
-                              onChange={(e) => setCategoryForm(prev => ({ ...prev, slug: e.target.value }))}
-                              required
-                            />
-                          </div>
+
                           <div>
                             <Label>{t('image')}</Label>
                             <div className="space-y-2">
