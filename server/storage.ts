@@ -5,6 +5,7 @@ import {
   products,
   productTranslations,
   productLikes,
+  cartItems,
   orders,
   type User,
   type UpsertUser,
@@ -18,6 +19,8 @@ import {
   type InsertProductTranslation,
   type ProductLike,
   type InsertProductLike,
+  type CartItem,
+  type InsertCartItem,
   type Order,
   type InsertOrder,
 } from "@shared/schema";
@@ -53,6 +56,13 @@ export interface IStorage {
   // Like operations
   toggleProductLike(userId: string, productId: string): Promise<{ liked: boolean; likesCount: number }>;
   getUserLikedProducts(userId: string, language?: string): Promise<(Product & { translations?: ProductTranslation[] })[]>;
+
+  // Cart operations
+  getCartItems(sessionId: string, userId?: string): Promise<(CartItem & { product?: Product & { translations?: ProductTranslation[] } })[]>;
+  addToCart(data: { sessionId: string; userId?: string; productId: string; packageSize: string; quantity: number }): Promise<CartItem>;
+  updateCartItem(id: string, quantity: number): Promise<CartItem>;
+  removeFromCart(id: string): Promise<void>;
+  clearCart(sessionId: string, userId?: string): Promise<void>;
 
   // Order operations
   createOrder(order: InsertOrder): Promise<Order>;
@@ -355,6 +365,107 @@ export class DatabaseStorage implements IStorage {
     }, {} as Record<string, Product & { translations: ProductTranslation[] }>);
 
     return Object.values(groupedProducts);
+  }
+
+  // Cart operations
+  async getCartItems(sessionId: string, userId?: string): Promise<(CartItem & { product?: Product & { translations?: ProductTranslation[] } })[]> {
+    const cartData = await db
+      .select()
+      .from(cartItems)
+      .leftJoin(products, eq(cartItems.productId, products.id))
+      .leftJoin(productTranslations, eq(products.id, productTranslations.productId))
+      .where(
+        userId 
+          ? eq(cartItems.userId, userId)
+          : eq(cartItems.sessionId, sessionId)
+      );
+
+    const groupedCart = cartData.reduce((acc, row) => {
+      const cartItem = row.cart_items;
+      const product = row.products;
+      const translation = row.product_translations;
+
+      if (!acc[cartItem.id]) {
+        acc[cartItem.id] = { ...cartItem, product: product ? { ...product, translations: [] } : undefined };
+      }
+
+      if (translation && acc[cartItem.id].product) {
+        acc[cartItem.id].product!.translations!.push(translation);
+      }
+
+      return acc;
+    }, {} as Record<string, CartItem & { product?: Product & { translations: ProductTranslation[] } }>);
+
+    return Object.values(groupedCart);
+  }
+
+  async addToCart(data: { sessionId: string; userId?: string; productId: string; packageSize: string; quantity: number }): Promise<CartItem> {
+    // Check if item already exists in cart
+    const existingItem = await db
+      .select()
+      .from(cartItems)
+      .where(
+        and(
+          eq(cartItems.productId, data.productId),
+          eq(cartItems.packageSize, data.packageSize),
+          data.userId 
+            ? eq(cartItems.userId, data.userId)
+            : eq(cartItems.sessionId, data.sessionId)
+        )
+      )
+      .limit(1);
+
+    if (existingItem.length > 0) {
+      // Update existing item quantity
+      const [updatedItem] = await db
+        .update(cartItems)
+        .set({ 
+          quantity: existingItem[0].quantity + data.quantity,
+          updatedAt: new Date()
+        })
+        .where(eq(cartItems.id, existingItem[0].id))
+        .returning();
+      
+      return updatedItem;
+    } else {
+      // Create new cart item
+      const [newItem] = await db
+        .insert(cartItems)
+        .values({
+          sessionId: data.sessionId,
+          userId: data.userId,
+          productId: data.productId,
+          packageSize: data.packageSize,
+          quantity: data.quantity
+        })
+        .returning();
+      
+      return newItem;
+    }
+  }
+
+  async updateCartItem(id: string, quantity: number): Promise<CartItem> {
+    const [updatedItem] = await db
+      .update(cartItems)
+      .set({ quantity, updatedAt: new Date() })
+      .where(eq(cartItems.id, id))
+      .returning();
+
+    return updatedItem;
+  }
+
+  async removeFromCart(id: string): Promise<void> {
+    await db.delete(cartItems).where(eq(cartItems.id, id));
+  }
+
+  async clearCart(sessionId: string, userId?: string): Promise<void> {
+    await db
+      .delete(cartItems)
+      .where(
+        userId 
+          ? eq(cartItems.userId, userId)
+          : eq(cartItems.sessionId, sessionId)
+      );
   }
 
   // Order operations

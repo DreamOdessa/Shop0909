@@ -97,6 +97,18 @@ export const productLikes = pgTable("product_likes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Cart items table
+export const cartItems = pgTable("cart_items", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(), // for guest users
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }), // for logged in users
+  productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }).notNull(),
+  packageSize: varchar("package_size", { length: 50 }).notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Orders table
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -105,6 +117,8 @@ export const orders = pgTable("orders", {
   customerComment: text("customer_comment"),
   productId: uuid("product_id").references(() => products.id),
   packageSize: varchar("package_size", { length: 50 }),
+  quantity: integer("quantity").notNull().default(1),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
   status: varchar("status").default("pending"), // pending, confirmed, completed, cancelled
   telegramSent: boolean("telegram_sent").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -114,6 +128,7 @@ export const orders = pgTable("orders", {
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   productLikes: many(productLikes),
+  cartItems: many(cartItems),
 }));
 
 export const categoriesRelations = relations(categories, ({ many }) => ({
@@ -135,7 +150,19 @@ export const productsRelations = relations(products, ({ one, many }) => ({
   }),
   translations: many(productTranslations),
   likes: many(productLikes),
+  cartItems: many(cartItems),
   orders: many(orders),
+}));
+
+export const cartItemsRelations = relations(cartItems, ({ one }) => ({
+  product: one(products, {
+    fields: [cartItems.productId],
+    references: [products.id],
+  }),
+  user: one(users, {
+    fields: [cartItems.userId],
+    references: [users.id],
+  }),
 }));
 
 export const productTranslationsRelations = relations(productTranslations, ({ one }) => ({
@@ -182,16 +209,27 @@ export type InsertProductTranslation = typeof productTranslations.$inferInsert;
 export type ProductLike = typeof productLikes.$inferSelect;
 export type InsertProductLike = typeof productLikes.$inferInsert;
 
+export type CartItem = typeof cartItems.$inferSelect;
+export type InsertCartItem = typeof cartItems.$inferInsert;
+
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = typeof orders.$inferInsert;
 
 // Validation schemas
+export const insertCartItemSchema = createInsertSchema(cartItems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertOrderSchema = createInsertSchema(orders).pick({
   customerName: true,
   customerPhone: true,
   customerComment: true,
   productId: true,
   packageSize: true,
+  quantity: true,
+  totalAmount: true,
 });
 
 export const insertProductLikeSchema = createInsertSchema(productLikes).pick({

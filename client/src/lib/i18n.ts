@@ -106,6 +106,17 @@ export interface Translations {
   package_100g: string;
   package_500g: string;
   package_1kg: string;
+  
+  // Cart
+  cart: string;
+  review_items: string;
+  cart_empty: string;
+  package: string;
+  total: string;
+  checkout: string;
+  clear_cart: string;
+  add_to_cart: string;
+  quantity: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -215,6 +226,17 @@ export const translations: Record<Language, Translations> = {
     package_100g: "100g",
     package_500g: "500g",
     package_1kg: "1kg",
+    
+    // Cart
+    cart: "Shopping Cart",
+    review_items: "Review your items before checkout",
+    cart_empty: "Your cart is empty",
+    package: "Package",
+    total: "Total",
+    checkout: "Checkout",
+    clear_cart: "Clear Cart",
+    add_to_cart: "Add to Cart",
+    quantity: "Quantity",
   },
   ru: {
     // Navigation
@@ -322,6 +344,17 @@ export const translations: Record<Language, Translations> = {
     package_100g: "100г",
     package_500g: "500г",
     package_1kg: "1кг",
+    
+    // Cart
+    cart: "Корзина",
+    review_items: "Проверьте товары перед оформлением заказа",
+    cart_empty: "Ваша корзина пуста",
+    package: "Упаковка",
+    total: "Итого",
+    checkout: "Оформить заказ",
+    clear_cart: "Очистить корзину",
+    add_to_cart: "В корзину",
+    quantity: "Количество",
   },
   ua: {
     // Navigation
@@ -429,6 +462,17 @@ export const translations: Record<Language, Translations> = {
     package_100g: "100г",
     package_500g: "500г",
     package_1kg: "1кг",
+    
+    // Cart
+    cart: "Кошик",
+    review_items: "Перевірте товари перед оформленням замовлення",
+    cart_empty: "Ваш кошик порожній",
+    package: "Упаковка",
+    total: "Разом",
+    checkout: "Оформити замовлення",
+    clear_cart: "Очистити кошик",
+    add_to_cart: "До кошика",
+    quantity: "Кількість",
   },
 };
 

@@ -172,6 +172,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cart routes
+  app.get('/api/cart', async (req, res) => {
+    try {
+      const sessionId = req.sessionID;
+      const userId = req.user?.claims?.sub;
+      
+      const cartItems = await storage.getCartItems(sessionId, userId);
+      res.json(cartItems);
+    } catch (error) {
+      console.error("Error fetching cart:", error);
+      res.status(500).json({ message: "Failed to fetch cart" });
+    }
+  });
+
+  app.post('/api/cart', async (req, res) => {
+    try {
+      const sessionId = req.sessionID;
+      const userId = req.user?.claims?.sub;
+      const { productId, packageSize, quantity = 1 } = req.body;
+      
+      const cartItem = await storage.addToCart({
+        sessionId,
+        userId,
+        productId,
+        packageSize,
+        quantity
+      });
+      
+      res.json(cartItem);
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      res.status(500).json({ message: "Failed to add to cart" });
+    }
+  });
+
+  app.put('/api/cart/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { quantity } = req.body;
+      
+      const cartItem = await storage.updateCartItem(id, quantity);
+      res.json(cartItem);
+    } catch (error) {
+      console.error("Error updating cart item:", error);
+      res.status(500).json({ message: "Failed to update cart item" });
+    }
+  });
+
+  app.delete('/api/cart/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.removeFromCart(id);
+      res.json({ message: "Item removed from cart" });
+    } catch (error) {
+      console.error("Error removing from cart:", error);
+      res.status(500).json({ message: "Failed to remove from cart" });
+    }
+  });
+
+  app.delete('/api/cart', async (req, res) => {
+    try {
+      const sessionId = req.sessionID;
+      const userId = req.user?.claims?.sub;
+      
+      await storage.clearCart(sessionId, userId);
+      res.json({ message: "Cart cleared" });
+    } catch (error) {
+      console.error("Error clearing cart:", error);
+      res.status(500).json({ message: "Failed to clear cart" });
+    }
+  });
+
   // Orders
   app.post('/api/orders', async (req, res) => {
     try {

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { Heart, ShoppingCart, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from "@/components/language-provider";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -20,6 +21,8 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
+  const [selectedPackage, setSelectedPackage] = useState("50g");
+  const [quantity, setQuantity] = useState(1);
 
   const translation = product.translations?.find((t: any) => t.language === language) || 
                      product.translations?.[0];
@@ -62,6 +65,41 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
     },
   });
 
+  const addToCartMutation = useMutation({
+    mutationFn: async ({ productId, packageSize, quantity }: { productId: string; packageSize: string; quantity: number }) => {
+      return await apiRequest("POST", "/api/cart", {
+        productId,
+        packageSize,
+        quantity,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: t('add_to_cart'),
+        description: `${quantity} ${t('package')} (${selectedPackage}) добавлено в корзину`,
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: t('error'),
+        description: "Failed to add to cart",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleLikeClick = () => {
     if (!isAuthenticated) {
       toast({
@@ -80,6 +118,43 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
   const handleQuickView = () => {
     navigate(`/product/${product.slug}`);
   };
+
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Login Required",
+        description: "Please login to add products to cart",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+    addToCartMutation.mutate({ 
+      productId: product.id, 
+      packageSize: selectedPackage, 
+      quantity 
+    });
+  };
+
+  const getPackagePrice = (packageSize: string): number => {
+    const basePrice = parseFloat(product.price) || 0;
+    switch (packageSize) {
+      case "50g":
+        return basePrice;
+      case "100g":
+        return basePrice * 1.8;
+      case "500g":
+        return basePrice * 8;
+      case "1kg":
+        return basePrice * 15;
+      default:
+        return basePrice;
+    }
+  };
+
+  const currentPrice = getPackagePrice(selectedPackage);
 
   return (
     <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow group">
@@ -122,13 +197,76 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           {translation?.shortDescription || translation?.description || ""}
         </p>
         
-        <div className="flex items-center justify-between">
+        {/* Package Selection */}
+        <div className="space-y-3 mb-4">
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-2 block">
+              {t('package')}:
+            </label>
+            <Select value={selectedPackage} onValueChange={setSelectedPackage}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(product.availablePackages || ["50g", "100g", "500g", "1kg"]).map((pkg: string) => (
+                  <SelectItem key={pkg} value={pkg}>
+                    {pkg} - ₴{getPackagePrice(pkg)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Quantity Selection */}
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-2 block">
+              {t('quantity')}:
+            </label>
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                disabled={quantity <= 1}
+              >
+                <Minus className="h-4 w-4" />
+              </Button>
+              <span className="font-medium w-8 text-center">{quantity}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuantity(quantity + 1)}
+                disabled={quantity >= 10}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between mb-3">
           <span className="text-lg font-bold text-primary">
-            ₴{product.price}
+            ₴{(currentPrice * quantity).toFixed(2)}
           </span>
+          <span className="text-sm text-gray-500">
+            ₴{currentPrice} за {selectedPackage}
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <Button
+            onClick={handleAddToCart}
+            disabled={addToCartMutation.isPending}
+            className="w-full bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {addToCartMutation.isPending ? t('loading') : t('add_to_cart')}
+          </Button>
+          
           <Button
             onClick={() => onOrderClick(product.id, product.availablePackages)}
-            className="bg-secondary hover:bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            variant="outline"
+            className="w-full"
           >
             {t('order_now')}
           </Button>

@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { Cart } from "./cart";
 
 interface NavbarProps {
   onAuthOpen: () => void;
@@ -93,6 +94,9 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Cart */}
+            <Cart language={language} />
 
             {/* Favorites */}
             <Button
