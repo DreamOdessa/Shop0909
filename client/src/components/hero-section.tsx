@@ -15,8 +15,19 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
-      {/* Background decorative elements */}
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background image */}
+      <div className="absolute inset-0">
+        <img 
+          src="/attached_assets/IMG_6939 (3)_1755061636856.PNG" 
+          alt="Cocktails background"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px]"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/10 to-white/30"></div>
+      </div>
+      
+      {/* Additional decorative elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
@@ -35,19 +46,19 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
 
           {/* Main heading */}
           <div className={`mb-6 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '0.2s' }}>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-primary mb-4">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-primary mb-4 drop-shadow-lg">
               натуральные
             </h1>
-            <h2 className="text-4xl md:text-6xl lg:text-7xl font-light text-secondary">
+            <h2 className="text-4xl md:text-6xl lg:text-7xl font-light text-secondary drop-shadow-md">
               Декоративные чипсы
             </h2>
           </div>
 
           {/* Subtitle */}
           <div className={`mb-12 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '0.4s' }}>
-            <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light leading-relaxed">
-              Бренд натуральных декоративных элементов для коктейлей и блюд, 
-              вдохновленный современной культурой
+            <p className="text-xl md:text-2xl text-gray-800 max-w-3xl mx-auto font-light leading-relaxed drop-shadow-sm bg-white/20 backdrop-blur-sm px-8 py-4 rounded-2xl">
+              Бренд натуральних декоративних елементів для коктейлів та страв, 
+              натхненний сучасною культурою
             </p>
           </div>
 
