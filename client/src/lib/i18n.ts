@@ -117,6 +117,7 @@ export interface Translations {
   clear_cart: string;
   add_to_cart: string;
   quantity: string;
+  view_category: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -237,6 +238,7 @@ export const translations: Record<Language, Translations> = {
     clear_cart: "Clear Cart",
     add_to_cart: "Add to Cart",
     quantity: "Quantity",
+    view_category: "View Category",
   },
   ru: {
     // Navigation
@@ -355,6 +357,7 @@ export const translations: Record<Language, Translations> = {
     clear_cart: "Очистить корзину",
     add_to_cart: "В корзину",
     quantity: "Количество",
+    view_category: "Просмотр категории",
   },
   ua: {
     // Navigation
@@ -473,6 +476,7 @@ export const translations: Record<Language, Translations> = {
     clear_cart: "Очистити кошик",
     add_to_cart: "До кошика",
     quantity: "Кількість",
+    view_category: "Переглянути категорію",
   },
 };
 
