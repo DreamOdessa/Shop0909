@@ -112,6 +112,34 @@
   }
 }
 
+/* Burger Menu Animations */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.4s ease-out forwards;
+}
+
+/* Burger Lines Animation */
+.burger-line {
+  transform-origin: center;
+}
+
+/* Mobile responsive burger menu */
+@media (max-width: 480px) {
+  .burger-menu + div[class*="w-80"] {
+    width: 100vw;
+  }
+}
+
 /* Modern Animations like eticadrinks.ru */
 @keyframes fadeInUp {
   from {

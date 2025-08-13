@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
 import { ProductCard } from "@/components/product-card";
+import { BurgerMenu } from "@/components/burger-menu";
 
 export default function Home() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -45,6 +46,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
+      <BurgerMenu />
       <Navbar 
         onAuthOpen={() => setAuthModalOpen(true)}
         onFavoritesOpen={() => setFavoritesModalOpen(true)}
