@@ -159,13 +159,13 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             {/* Burger Menu Button */}
             <button
               onClick={onMenuToggle}
-              className="burger-menu-btn w-10 h-10 rounded-full hover:bg-orange-50 transition-all duration-300 flex items-center justify-center"
+              className="burger-menu-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:bg-orange-50 transition-all duration-300 flex items-center justify-center"
               aria-label="Меню категорій"
             >
-              <div className="burger-lines relative w-5 h-5">
-                <span className="burger-line absolute left-0 w-5 h-0.5 bg-orange-600 transition-all duration-300 top-1"></span>
-                <span className="burger-line absolute left-0 w-5 h-0.5 bg-orange-600 transition-all duration-300 top-2"></span>
-                <span className="burger-line absolute left-0 w-5 h-0.5 bg-orange-600 transition-all duration-300 top-3"></span>
+              <div className="burger-lines relative w-4 h-4 sm:w-5 sm:h-5">
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-1"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-2"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-3"></span>
               </div>
             </button>
           </div>

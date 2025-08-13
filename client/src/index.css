@@ -140,8 +140,14 @@
 
 /* Mobile responsive burger menu */
 @media (max-width: 480px) {
-  .burger-menu + div[class*="w-80"] {
-    width: 100vw;
+  .burger-slide-menu {
+    width: 100vw !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .burger-slide-menu {
+    width: 85vw !important;
   }
 }
 
