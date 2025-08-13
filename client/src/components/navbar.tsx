@@ -43,7 +43,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
   };
 
   return (
-    <nav className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-50 bg-gradient-to-b from-white/90 to-white/70">
+    <nav className="backdrop-blur-md sticky top-0 z-50 bg-gradient-to-b from-white/90 via-white/60 to-transparent border-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
