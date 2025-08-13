@@ -22,7 +22,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           <div className="max-w-lg">
             <div className="flex items-center mb-6">
               <img 
-                src="@assets/IMG_4533 (2)_1755060182602.PNG" 
+                src="/attached_assets/IMG_4533 (2)_1755060182602.PNG" 
                 alt="Dream Logo" 
                 className="h-20 md:h-24 w-auto mr-4"
               />

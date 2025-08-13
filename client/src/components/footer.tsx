@@ -11,7 +11,7 @@ export function Footer() {
           <div className="md:col-span-2">
             <div className="flex items-center mb-4">
               <img 
-                src="@assets/IMG_4235_1755060142467.png" 
+                src="/attached_assets/IMG_4235_1755060142467.png" 
                 alt="Dream Logo" 
                 className="h-10 w-auto mr-3"
               />

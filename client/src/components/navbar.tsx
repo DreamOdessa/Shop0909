@@ -51,7 +51,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
             <Link href="/">
               <div className="flex items-center space-x-2 cursor-pointer">
                 <img 
-                  src="@assets/IMG_4235_1755060142467.png" 
+                  src="/attached_assets/IMG_4235_1755060142467.png" 
                   alt="Dream Logo" 
                   className="h-8 w-auto"
                 />
