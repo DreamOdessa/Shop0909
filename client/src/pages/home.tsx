@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { CategoriesGrid } from "@/components/categories-grid";
@@ -19,7 +19,14 @@ export default function Home() {
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string>();
   const [selectedProductPackages, setSelectedProductPackages] = useState<string[]>([]);
+  const [scrollY, setScrollY] = useState(0);
   const { language, t } = useLanguage();
+
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const { data: likedProducts, isLoading: likesLoading } = useQuery({
     queryKey: ["/api/users/liked-products", { lang: language }],
@@ -51,8 +58,21 @@ export default function Home() {
       </div>
       
       {/* Products Section */}
-      <div className="relative z-10 bg-gradient-to-b from-gray-50 to-white shadow-xl">
-        <div id="featured-products">
+      <div className="relative z-10 shadow-xl overflow-hidden">
+        {/* Background with parallax effect */}
+        <div className="absolute inset-0">
+          <img 
+            src="/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg" 
+            alt="Fruits background"
+            className="w-full h-full object-cover will-change-transform"
+            style={{
+              transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
+            }}
+          />
+          <div className="absolute inset-0 bg-white/80 backdrop-blur-sm"></div>
+        </div>
+        
+        <div id="featured-products" className="relative z-10">
           <ProductsGallery 
             title="наші вкуси"
             onOrderClick={handleOrderClick}
