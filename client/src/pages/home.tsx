@@ -45,17 +45,23 @@ export default function Home() {
       
       <HeroSection onShopNow={handleShopNow} />
       
-      {/* Content sections with overlay effect */}
-      <div className="relative z-10">
+      {/* Mission Section */}
+      <div className="relative z-10 bg-white/95 backdrop-blur-sm shadow-2xl rounded-t-3xl -mt-20">
         <MissionSection />
-        
+      </div>
+      
+      {/* Products Section */}
+      <div className="relative z-10 bg-gradient-to-b from-gray-50 to-white shadow-xl">
         <div id="featured-products">
           <ProductsGallery 
             title="наші вкуси"
             onOrderClick={handleOrderClick}
           />
         </div>
-        
+      </div>
+      
+      {/* Other sections */}
+      <div className="relative z-10 bg-white">
         <CategoriesGrid />
         
         <Newsletter />
