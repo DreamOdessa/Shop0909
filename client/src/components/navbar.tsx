@@ -50,20 +50,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
   };
 
   return (
-    <nav className="backdrop-blur-md sticky top-0 z-50 bg-gradient-to-b from-white/90 via-white/60 to-transparent border-0 relative">
-      {/* Background cocktail image behind navbar */}
-      <div 
-        className="absolute inset-0 z-[-1]"
-        style={{
-          backgroundImage: `url('/attached_assets/IMG_6939 (3)_1755061636856.PNG')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          transform: `translateY(${scrollY * 0.5}px)`,
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-white/40"></div>
-      </div>
+    <nav className="backdrop-blur-md sticky top-0 z-50 bg-gradient-to-b from-white/90 via-white/60 to-transparent border-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
