@@ -231,6 +231,7 @@ export const insertCategorySchema = createInsertSchema(categories).omit({
 
 export const insertCategoryTranslationSchema = createInsertSchema(categoryTranslations).omit({
   id: true,
+  categoryId: true, // categoryId is set automatically when creating
 });
 
 // Product schemas  
@@ -247,6 +248,7 @@ export const insertProductSchema = createInsertSchema(products).omit({
 
 export const insertProductTranslationSchema = createInsertSchema(productTranslations).omit({
   id: true,
+  productId: true, // productId is set automatically when creating
 });
 
 export const insertOrderSchema = createInsertSchema(orders).pick({
