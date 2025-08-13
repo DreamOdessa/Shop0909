@@ -33,11 +33,11 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background image with parallax effect extended to cover navbar area */}
-      <div className="fixed inset-0 z-[-1]">
+      <div className="absolute inset-0 z-[-1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
         <img 
           src="/attached_assets/IMG_6939 (3)_1755061636856.PNG" 
           alt="Cocktails background"
-          className="w-full h-[130%] object-cover will-change-transform"
+          className="w-full h-full object-cover will-change-transform"
           style={{
             transform: `translate3d(0, ${scrollY * 0.3}px, 0)`,
           }}
