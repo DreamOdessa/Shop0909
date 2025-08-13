@@ -222,6 +222,33 @@ export const insertCartItemSchema = createInsertSchema(cartItems).omit({
   updatedAt: true,
 });
 
+// Category schemas
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCategoryTranslationSchema = createInsertSchema(categoryTranslations).omit({
+  id: true,
+});
+
+// Product schemas  
+export const insertProductSchema = createInsertSchema(products).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  likesCount: true,
+}).extend({
+  price: z.union([z.string(), z.number()]).transform((val) => 
+    typeof val === 'string' ? val : val.toString()
+  ),
+});
+
+export const insertProductTranslationSchema = createInsertSchema(productTranslations).omit({
+  id: true,
+});
+
 export const insertOrderSchema = createInsertSchema(orders).pick({
   customerName: true,
   customerPhone: true,
@@ -233,31 +260,5 @@ export const insertOrderSchema = createInsertSchema(orders).pick({
 });
 
 export const insertProductLikeSchema = createInsertSchema(productLikes).pick({
-  productId: true,
-});
-
-export const insertCategorySchema = createInsertSchema(categories).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertProductSchema = createInsertSchema(products).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  likesCount: true,
-}).extend({
-  price: z.union([z.string(), z.number()]).transform((val) => 
-    typeof val === 'string' ? parseFloat(val) : val
-  ),
-});
-
-export const insertCategoryTranslationSchema = createInsertSchema(categoryTranslations).omit({
-  id: true,
-});
-
-export const insertProductTranslationSchema = createInsertSchema(productTranslations).omit({
-  id: true,
   productId: true,
 });

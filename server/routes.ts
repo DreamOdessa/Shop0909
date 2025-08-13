@@ -10,7 +10,32 @@ import {
   insertCategoryTranslationSchema,
   insertProductTranslationSchema
 } from "@shared/schema";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { z } from "zod";
+
+// Utility function to generate URL-friendly slugs
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    // Replace Cyrillic characters with Latin
+    .replace(/а/g, 'a').replace(/б/g, 'b').replace(/в/g, 'v').replace(/г/g, 'g')
+    .replace(/д/g, 'd').replace(/е/g, 'e').replace(/ё/g, 'yo').replace(/ж/g, 'zh')
+    .replace(/з/g, 'z').replace(/и/g, 'i').replace(/й/g, 'y').replace(/к/g, 'k')
+    .replace(/л/g, 'l').replace(/м/g, 'm').replace(/н/g, 'n').replace(/о/g, 'o')
+    .replace(/п/g, 'p').replace(/р/g, 'r').replace(/с/g, 's').replace(/т/g, 't')
+    .replace(/у/g, 'u').replace(/ф/g, 'f').replace(/х/g, 'kh').replace(/ц/g, 'ts')
+    .replace(/ч/g, 'ch').replace(/ш/g, 'sh').replace(/щ/g, 'sch').replace(/ъ/g, '')
+    .replace(/ы/g, 'y').replace(/ь/g, '').replace(/э/g, 'e').replace(/ю/g, 'yu')
+    .replace(/я/g, 'ya')
+    // Ukrainian specific
+    .replace(/і/g, 'i').replace(/ї/g, 'yi').replace(/є/g, 'ye').replace(/ґ/g, 'g')
+    // Remove special characters and replace spaces with hyphens
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 // Telegram Bot configuration
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_TOKEN;
@@ -149,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product likes (authenticated)
   app.post('/api/products/:id/like', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { id: productId } = req.params;
 
       const result = await storage.toggleProductLike(userId, productId);
@@ -162,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const language = req.query.lang as string;
       const products = await storage.getUserLikedProducts(userId, language);
       res.json(products);
@@ -244,6 +269,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Object Storage Routes
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/objects/upload", async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
   // Orders
   app.post('/api/orders', async (req, res) => {
     try {
@@ -266,7 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes (protected)
   app.get('/api/admin/orders', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -284,7 +336,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/admin/orders/:id/status', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -303,12 +355,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin category management
   app.post('/api/admin/categories', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
 
       const { category, translations } = req.body;
+      
+      // Auto-generate slug if not provided
+      if (!category.slug && translations?.length > 0) {
+        const firstTranslation = translations[0];
+        category.slug = generateSlug(firstTranslation.name);
+      }
+      
       const categoryData = insertCategorySchema.parse(category);
       const translationsData = translations.map((t: any) => insertCategoryTranslationSchema.parse(t));
       
@@ -325,7 +384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -347,7 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -364,19 +423,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin product management
   app.post('/api/admin/products', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
 
       const { product, translations } = req.body;
       
-      console.log("=== DEBUG INFO ===");
-      console.log("Request body keys:", Object.keys(req.body));
-      console.log("Product keys:", Object.keys(product || {}));
-      console.log("Translations count:", translations?.length || 0);
-      console.log("First translation keys:", translations?.[0] ? Object.keys(translations[0]) : "none");
-      console.log("==================");
+      // Auto-generate slug if not provided
+      if (!product.slug && translations?.length > 0) {
+        const firstTranslation = translations[0];
+        product.slug = generateSlug(firstTranslation.name);
+      }
       
       const productData = insertProductSchema.parse(product);
       const translationsData = translations.map((t: any) => insertProductTranslationSchema.parse(t));
@@ -405,7 +463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin' && user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -427,7 +485,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user?.claims?.sub);
       if (user?.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }

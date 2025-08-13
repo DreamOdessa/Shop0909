@@ -72,8 +72,10 @@ import {
   Plus,
   Edit,
   Trash2,
-  Globe
+  Globe,
+  Upload
 } from "lucide-react";
+import { ObjectUploader } from "@/components/ObjectUploader";
 
 interface ProductFormData {
   categoryId: string;
@@ -581,13 +583,37 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="imageUrl">{t('image_url')}</Label>
-                            <Input
-                              id="imageUrl"
-                              type="url"
-                              value={productForm.imageUrl}
-                              onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                            />
+                            <Label>{t('image')}</Label>
+                            <div className="space-y-2">
+                              <Input
+                                type="url"
+                                value={productForm.imageUrl}
+                                onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                                placeholder={t('image_url')}
+                              />
+                              <div className="text-center text-sm text-muted-foreground">або</div>
+                              <ObjectUploader
+                                maxNumberOfFiles={1}
+                                maxFileSize={5 * 1024 * 1024} // 5MB
+                                onGetUploadParameters={async () => {
+                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
+                                  const data = await response.json();
+                                  return { method: 'PUT' as const, url: data.uploadURL };
+                                }}
+                                onComplete={(result) => {
+                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    setProductForm(prev => ({ 
+                                      ...prev, 
+                                      imageUrl: result.successful[0].uploadURL || ""
+                                    }));
+                                  }
+                                }}
+                                buttonClassName="w-full"
+                              >
+                                <Upload className="h-4 w-4 mr-2" />
+                                Завантажити зображення
+                              </ObjectUploader>
+                            </div>
                           </div>
                           <div>
                             <Label htmlFor="sortOrder">{t('sort_order')}</Label>
@@ -816,13 +842,37 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="categoryImageUrl">Image URL</Label>
-                            <Input
-                              id="categoryImageUrl"
-                              type="url"
-                              value={categoryForm.imageUrl}
-                              onChange={(e) => setCategoryForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                            />
+                            <Label>{t('image')}</Label>
+                            <div className="space-y-2">
+                              <Input
+                                type="url"
+                                value={categoryForm.imageUrl}
+                                onChange={(e) => setCategoryForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                                placeholder={t('image_url')}
+                              />
+                              <div className="text-center text-sm text-muted-foreground">або</div>
+                              <ObjectUploader
+                                maxNumberOfFiles={1}
+                                maxFileSize={5 * 1024 * 1024} // 5MB
+                                onGetUploadParameters={async () => {
+                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
+                                  const data = await response.json();
+                                  return { method: 'PUT' as const, url: data.uploadURL };
+                                }}
+                                onComplete={(result) => {
+                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    setCategoryForm(prev => ({ 
+                                      ...prev, 
+                                      imageUrl: result.successful[0].uploadURL || ""
+                                    }));
+                                  }
+                                }}
+                                buttonClassName="w-full"
+                              >
+                                <Upload className="h-4 w-4 mr-2" />
+                                Завантажити зображення
+                              </ObjectUploader>
+                            </div>
                           </div>
                           <div>
                             <Label htmlFor="categorySortOrder">Sort Order</Label>
