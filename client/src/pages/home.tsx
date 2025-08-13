@@ -69,7 +69,7 @@ export default function Home() {
               transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
             }}
           />
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-sm"></div>
+
         </div>
         
         <div id="featured-products" className="relative z-10">
