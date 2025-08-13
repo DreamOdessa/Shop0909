@@ -59,15 +59,12 @@ export default function Home() {
       
       {/* Products Section */}
       <div className="relative z-10 shadow-xl overflow-hidden">
-        {/* Background with parallax effect - extended for scrolling */}
-        <div className="absolute" style={{ top: '-300px', left: '0', right: '0', height: 'calc(100% + 600px)' }}>
+        {/* Fixed background */}
+        <div className="absolute inset-0">
           <img 
             src="/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg" 
             alt="Fruits background"
-            className="w-full h-full object-cover will-change-transform"
-            style={{
-              transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
-            }}
+            className="w-full h-full object-cover"
           />
 
         </div>
