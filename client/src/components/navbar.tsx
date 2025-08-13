@@ -18,9 +18,10 @@ import { Cart } from "./cart";
 interface NavbarProps {
   onAuthOpen: () => void;
   onFavoritesOpen: () => void;
+  onMenuToggle?: () => void;
 }
 
-export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
+export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProps) {
   const [location, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [scrollY, setScrollY] = useState(0);
@@ -155,9 +156,14 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
               </Button>
             )}
 
-            {/* Mobile Menu */}
-            <Button variant="ghost" size="sm" className="md:hidden">
-              <Menu className="h-5 w-5" />
+            {/* Burger Menu Button */}
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={onMenuToggle}
+              className="hover:bg-orange-50 transition-colors"
+            >
+              <Menu className="h-5 w-5 text-orange-600" />
             </Button>
           </div>
         </div>

@@ -11,8 +11,12 @@ interface CategoryWithTranslations {
   }>;
 }
 
-export function BurgerMenu() {
-  const [isOpen, setIsOpen] = useState(false);
+interface BurgerMenuProps {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+}
+
+export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
 
   const { data: categories = [] } = useQuery<CategoryWithTranslations[]>({
     queryKey: ['/api/categories'],
@@ -33,26 +37,7 @@ export function BurgerMenu() {
 
   return (
     <>
-      {/* Burger Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`burger-menu fixed top-6 right-6 z-50 w-12 h-12 rounded-full transition-all duration-300 ${
-          isOpen ? 'bg-white shadow-lg' : 'bg-white/90 backdrop-blur-sm shadow-md hover:shadow-lg'
-        }`}
-        aria-label="Меню категорій"
-      >
-        <div className="burger-lines relative w-6 h-6 mx-auto">
-          <span className={`burger-line absolute left-0 w-6 h-0.5 bg-gray-800 transition-all duration-300 ${
-            isOpen ? 'top-3 rotate-45' : 'top-1'
-          }`}></span>
-          <span className={`burger-line absolute left-0 w-6 h-0.5 bg-gray-800 transition-all duration-300 ${
-            isOpen ? 'opacity-0' : 'top-2.5'
-          }`}></span>
-          <span className={`burger-line absolute left-0 w-6 h-0.5 bg-gray-800 transition-all duration-300 ${
-            isOpen ? 'top-3 -rotate-45' : 'top-4'
-          }`}></span>
-        </div>
-      </button>
+
 
       {/* Overlay */}
       <div

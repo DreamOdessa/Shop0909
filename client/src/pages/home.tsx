@@ -18,6 +18,7 @@ export default function Home() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
+  const [burgerMenuOpen, setBurgerMenuOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string>();
   const [selectedProductPackages, setSelectedProductPackages] = useState<string[]>([]);
   const [scrollY, setScrollY] = useState(0);
@@ -46,10 +47,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <BurgerMenu />
+      <BurgerMenu isOpen={burgerMenuOpen} setIsOpen={setBurgerMenuOpen} />
       <Navbar 
         onAuthOpen={() => setAuthModalOpen(true)}
         onFavoritesOpen={() => setFavoritesModalOpen(true)}
+        onMenuToggle={() => setBurgerMenuOpen(!burgerMenuOpen)}
       />
       
       <HeroSection onShopNow={handleShopNow} />
