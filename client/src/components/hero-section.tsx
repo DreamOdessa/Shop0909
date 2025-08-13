@@ -52,7 +52,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
       </div>
       
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full" style={{ paddingTop: '10px' }}>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-24">
         <div className="text-center">
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
