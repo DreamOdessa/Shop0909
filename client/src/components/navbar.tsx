@@ -49,11 +49,18 @@ export function Navbar({ onAuthOpen, onFavoritesOpen }: NavbarProps) {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/">
-              <h1 className="text-2xl font-bold text-primary cursor-pointer">
-                {t('company_name')}
-              </h1>
+              <div className="flex items-center space-x-2 cursor-pointer">
+                <img 
+                  src="@assets/IMG_4235_1755060142467.png" 
+                  alt="Dream Logo" 
+                  className="h-8 w-auto"
+                />
+                <span className="text-xl font-bold text-primary hidden sm:block">
+                  Dream
+                </span>
+              </div>
             </Link>
-            <span className="ml-2 text-sm text-gray-500 hidden sm:block">
+            <span className="ml-2 text-sm text-gray-500 hidden md:block">
               Decorative Delights
             </span>
           </div>

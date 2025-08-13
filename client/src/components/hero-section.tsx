@@ -20,6 +20,13 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
       <div className="absolute inset-0 z-20 flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="max-w-lg">
+            <div className="flex items-center mb-6">
+              <img 
+                src="@assets/IMG_4533 (2)_1755060182602.PNG" 
+                alt="Dream Logo" 
+                className="h-20 md:h-24 w-auto mr-4"
+              />
+            </div>
             <h2 className="text-4xl md:text-6xl font-bold text-white mb-4">
               {t('hero_title')}
             </h2>

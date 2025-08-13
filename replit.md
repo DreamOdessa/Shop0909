@@ -1,6 +1,6 @@
 # Overview
 
-ChipArt is a multilingual e-commerce platform for selling decorative cocktail garnishes and fruit chips. The application serves as both a customer-facing storefront and an admin management system. Built as a full-stack web application, it features a React frontend with shadcn/ui components and an Express.js backend with PostgreSQL database. The platform supports three languages (English, Russian, Ukrainian) and includes features like product management, user authentication, favorites system, and Telegram notifications for orders.
+Dream is a multilingual e-commerce platform for selling decorative cocktail garnishes and fruit chips. The application serves as both a customer-facing storefront and an admin management system. Built as a full-stack web application, it features a React frontend with shadcn/ui components and an Express.js backend with PostgreSQL database. The platform supports three languages (English, Russian, Ukrainian) with Ukrainian as primary interface language, and includes features like product management, user authentication, favorites system, automatic slug generation, mobile photo uploads, and Telegram notifications for orders.
 
 # User Preferences
 
