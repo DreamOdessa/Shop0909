@@ -133,6 +133,11 @@
   transform-origin: center;
 }
 
+/* Tailwind utility classes for burger animation */
+.top-1 { top: 0.25rem !important; }
+.top-2 { top: 0.5rem !important; }
+.top-3 { top: 0.75rem !important; }
+
 /* Mobile responsive burger menu */
 @media (max-width: 480px) {
   .burger-menu + div[class*="w-80"] {

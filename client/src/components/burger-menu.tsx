@@ -17,6 +17,28 @@ interface BurgerMenuProps {
 }
 
 export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
+  
+  // Update burger button animation based on state
+  useEffect(() => {
+    const burgerBtn = document.querySelector('.burger-menu-btn');
+    const lines = burgerBtn?.querySelectorAll('.burger-line');
+    
+    if (lines) {
+      if (isOpen) {
+        lines[0].classList.add('rotate-45', 'top-2');
+        lines[0].classList.remove('top-1');
+        lines[1].classList.add('opacity-0');
+        lines[2].classList.add('-rotate-45', 'top-2');
+        lines[2].classList.remove('top-3');
+      } else {
+        lines[0].classList.remove('rotate-45', 'top-2');
+        lines[0].classList.add('top-1');
+        lines[1].classList.remove('opacity-0');
+        lines[2].classList.remove('-rotate-45', 'top-2');
+        lines[2].classList.add('top-3');
+      }
+    }
+  }, [isOpen]);
 
   const { data: categories = [] } = useQuery<CategoryWithTranslations[]>({
     queryKey: ['/api/categories'],
@@ -41,7 +63,7 @@ export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
 
       {/* Overlay */}
       <div
-        className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 ${
+        className={`fixed top-16 left-0 right-0 bottom-0 bg-black/50 backdrop-blur-sm z-30 transition-opacity duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setIsOpen(false)}
@@ -49,7 +71,7 @@ export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
 
       {/* Slide-out Menu */}
       <div
-        className={`fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-40 transform transition-transform duration-300 ease-out ${
+        className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 bg-white shadow-2xl z-40 transform transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
