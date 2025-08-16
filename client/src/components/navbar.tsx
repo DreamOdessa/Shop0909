@@ -131,6 +131,19 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
               )}
             </Button>
 
+            {/* Burger Menu Button */}
+            <button
+              onClick={onMenuToggle}
+              className="burger-menu-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:bg-orange-50 transition-all duration-300 flex items-center justify-center"
+              aria-label="Меню категорій"
+            >
+              <div className="burger-lines relative w-4 h-4 sm:w-5 sm:h-5">
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-1"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-2"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-3"></span>
+              </div>
+            </button>
+
             {/* User Menu */}
             {isAuthenticated ? (
               <DropdownMenu>
@@ -155,19 +168,6 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
                 <User className="h-5 w-5" />
               </Button>
             )}
-
-            {/* Burger Menu Button */}
-            <button
-              onClick={onMenuToggle}
-              className="burger-menu-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:bg-orange-50 transition-all duration-300 flex items-center justify-center"
-              aria-label="Меню категорій"
-            >
-              <div className="burger-lines relative w-4 h-4 sm:w-5 sm:h-5">
-                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-1"></span>
-                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-2"></span>
-                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-3"></span>
-              </div>
-            </button>
           </div>
         </div>
       </div>
