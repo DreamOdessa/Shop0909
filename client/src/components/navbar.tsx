@@ -154,13 +154,20 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
+                  <DropdownMenuItem>
+                    <Link href="/profile" className="w-full">
+                      Профіль
+                    </Link>
+                  </DropdownMenuItem>
                   {(user as any)?.role === 'admin' && (
-                    <DropdownMenuItem onClick={() => navigate('/admin')}>
-                      {t('admin_panel')}
+                    <DropdownMenuItem>
+                      <Link href="/admin" className="w-full">
+                        {t('admin_panel') || 'Адмін панель'}
+                      </Link>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem onClick={() => window.location.href = '/api/logout'}>
-                    {t('logout')}
+                    {t('logout') || 'Вийти'}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

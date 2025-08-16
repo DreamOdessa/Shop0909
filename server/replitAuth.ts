@@ -38,7 +38,8 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       maxAge: sessionTtl,
     },
   });
@@ -54,15 +55,24 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
+// Check if user is admin
+function isAdmin(email: string): boolean {
+  return email === 'denyakray@gmail.com';
+}
+
 async function upsertUser(
   claims: any,
 ) {
+  const email = claims["email"];
+  const role = isAdmin(email) ? "admin" : "user";
+  
   await storage.upsertUser({
     id: claims["sub"],
-    email: claims["email"],
+    email: email,
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
+    role: role,
   });
 }
 
@@ -153,5 +163,21 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   } catch (error) {
     res.status(401).json({ message: "Unauthorized" });
     return;
+  }
+};
+
+export const isAdminMiddleware: RequestHandler = async (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const user = await storage.getUser((req.user as any).claims.sub);
+    if (user?.role === "admin") {
+      return next();
+    }
+    res.status(403).json({ message: "Admin access required" });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
 };

@@ -10,6 +10,7 @@ import Home from "@/pages/home";
 import ProductDetail from "@/pages/product-detail";
 import Category from "@/pages/category";
 import Admin from "@/pages/admin";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,12 +23,14 @@ function Router() {
           <Route path="/" component={Landing} />
           <Route path="/category/:slug" component={Category} />
           <Route path="/product/:slug" component={ProductDetail} />
+          <Route path="/profile" component={Profile} />
         </>
       ) : (
         <>
           <Route path="/" component={Home} />
           <Route path="/category/:slug" component={Category} />
           <Route path="/product/:slug" component={ProductDetail} />
+          <Route path="/profile" component={Profile} />
           <Route path="/admin" component={Admin} />
         </>
       )}

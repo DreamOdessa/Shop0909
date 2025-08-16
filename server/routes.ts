@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdminMiddleware } from "./replitAuth";
 import { 
   insertOrderSchema, 
   insertProductLikeSchema,
@@ -91,6 +91,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Get user's liked products
+  app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const language = req.query.lang as string;
+      const likedProducts = await storage.getUserLikedProducts(userId, language);
+      res.json(likedProducts);
+    } catch (error) {
+      console.error("Error fetching liked products:", error);
+      res.status(500).json({ message: "Failed to fetch liked products" });
     }
   });
 
@@ -334,12 +347,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/admin/orders/:id/status', isAuthenticated, async (req: any, res) => {
+  app.put('/api/admin/orders/:id/status', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       const { status } = req.body;
@@ -353,12 +362,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin category management
-  app.post('/api/admin/categories', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/categories', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { category, translations } = req.body;
       
@@ -390,12 +395,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/admin/categories/:id', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       const { category, translations } = req.body;
@@ -412,12 +413,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/admin/categories/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/admin/categories/:id', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       await storage.deleteCategory(id);
@@ -429,12 +426,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin product management
-  app.post('/api/admin/products', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/products', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { product, translations } = req.body;
       
@@ -470,12 +463,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/admin/products/:id', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       const { product, translations } = req.body;
@@ -492,12 +481,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/admin/products/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/admin/products/:id', isAdminMiddleware, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       await storage.deleteProduct(id);
