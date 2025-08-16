@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-
-const CACHE_VERSION = "v2.1";
+import { getCachedImageUrl } from "@/utils/cache-buster";
 import { Search, Heart, User, Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +60,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             <Link href="/">
               <div className="flex items-center space-x-2 cursor-pointer">
                 <img 
-                  src={`/attached_assets/IMG_4235_1755060142467.png?v=${CACHE_VERSION}`}
+                  src={getCachedImageUrl("/attached_assets/IMG_4235_1755060142467.png")}
                   alt="Dream Logo" 
                   className="h-8 w-auto"
                 />

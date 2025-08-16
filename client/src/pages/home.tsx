@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-
-const CACHE_VERSION = "v2.1";
+import { getCachedImageUrl } from "@/utils/cache-buster";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { CategoriesGrid } from "@/components/categories-grid";
@@ -68,7 +67,7 @@ export default function Home() {
         {/* Background with parallax effect */}
         <div className="absolute z-0" style={{ top: '-600px', left: '0', right: '0', height: 'calc(100% + 1000px)' }}>
           <img 
-            src={`/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg?v=${CACHE_VERSION}`}
+            src={getCachedImageUrl("/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg")}
             alt="Fruits background"
             className="w-full h-full object-cover will-change-transform"
             style={{
