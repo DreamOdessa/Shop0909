@@ -1,62 +1,454 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { LogIn, Shield } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { Card } from "@/components/ui/card";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { LogIn, Mail, Phone, Shield, ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { loginSchema, registerSchema, verifyCodeSchema, type LoginData, type RegisterData, type VerifyCodeData } from "@shared/schema";
 
 interface AuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+type AuthMode = 'choice' | 'login' | 'register' | 'verify';
+
 export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const { t } = useLanguage();
+  const { toast } = useToast();
+  const [authMode, setAuthMode] = useState<AuthMode>('choice');
+  const [pendingUserId, setPendingUserId] = useState<string>('');
 
-  const handleReplitAuth = () => {
-    window.location.href = '/api/login';
+  const loginForm = useForm<LoginData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      emailOrPhone: '',
+      password: '',
+    },
+  });
+
+  const registerForm = useForm<RegisterData>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      emailOrPhone: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+    },
+  });
+
+  const verifyForm = useForm<VerifyCodeData>({
+    resolver: zodResolver(verifyCodeSchema),
+    defaultValues: {
+      code: '',
+    },
+  });
+
+  const loginMutation = useMutation({
+    mutationFn: async (data: LoginData) => {
+      const res = await apiRequest('POST', '/api/auth/login', data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      toast({ title: "Успішно увійшли в систему" });
+      onOpenChange(false);
+      setAuthMode('choice');
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка входу",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: RegisterData) => {
+      const res = await apiRequest('POST', '/api/auth/register', data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setPendingUserId(data.userId);
+      setAuthMode('verify');
+      toast({ 
+        title: "Код надіслано", 
+        description: `Перевірте ${data.type === 'email' ? 'електронну пошту' : 'SMS'}` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка реєстрації",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: async (data: VerifyCodeData) => {
+      const res = await apiRequest('POST', '/api/auth/verify', {
+        userId: pendingUserId,
+        code: data.code,
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      toast({ title: "Аккаунт підтверджено" });
+      onOpenChange(false);
+      setAuthMode('choice');
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка підтвердження",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resendCodeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest('POST', '/api/auth/resend-code', {
+        userId: pendingUserId,
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Код надіслано повторно" });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGoogleLogin = () => {
+    window.location.href = '/api/auth/google';
   };
+
+  const renderChoice = () => (
+    <div className="space-y-6">
+      <div className="text-center">
+        <DialogTitle className="text-2xl font-bold text-primary mb-2">
+          Вітаємо в Dream!
+        </DialogTitle>
+        <p className="text-gray-600">
+          Увійдіть або створіть новий акаунт
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <Button 
+          onClick={() => setAuthMode('login')}
+          size="lg"
+          className="w-full bg-primary hover:bg-primary/90"
+        >
+          <LogIn className="mr-2 h-5 w-5" />
+          Увійти в акаунт
+        </Button>
+
+        <Button 
+          onClick={() => setAuthMode('register')}
+          variant="outline"
+          size="lg"
+          className="w-full"
+        >
+          Створити новий акаунт
+        </Button>
+      </div>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-gray-300"></div>
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-2 bg-white text-gray-500">
+            або продовжити з
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <Button
+          variant="outline"
+          onClick={handleGoogleLogin}
+          className="w-full flex items-center justify-center"
+          size="lg"
+        >
+          <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Google
+        </Button>
+      </div>
+
+      <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+        <h3 className="font-semibold text-orange-800 mb-2 flex items-center">
+          <Shield className="mr-2 h-4 w-4" />
+          Переваги з акаунтом:
+        </h3>
+        <ul className="text-sm text-orange-700 space-y-1">
+          <li>• Швидке оформлення замовлень</li>
+          <li>• Збереження улюблених товарів</li>
+          <li>• Історія покупок</li>
+          <li>• Персональні знижки</li>
+        </ul>
+      </div>
+    </div>
+  );
+
+  const renderLogin = () => (
+    <div className="space-y-6">
+      <div className="flex items-center space-x-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setAuthMode('choice')}
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <DialogTitle className="text-xl font-bold">
+          Вхід в акаунт
+        </DialogTitle>
+      </div>
+
+      <Form {...loginForm}>
+        <form onSubmit={loginForm.handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
+          <FormField
+            control={loginForm.control}
+            name="emailOrPhone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email або номер телефону</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="example@email.com або +380123456789"
+                    disabled={loginMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={loginForm.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Пароль</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="password"
+                    placeholder="Введіть пароль"
+                    disabled={loginMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending ? "Вхід..." : "Увійти"}
+          </Button>
+        </form>
+      </Form>
+    </div>
+  );
+
+  const renderRegister = () => (
+    <div className="space-y-6">
+      <div className="flex items-center space-x-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setAuthMode('choice')}
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <DialogTitle className="text-xl font-bold">
+          Створення акаунта
+        </DialogTitle>
+      </div>
+
+      <Form {...registerForm}>
+        <form onSubmit={registerForm.handleSubmit((data) => registerMutation.mutate(data))} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <FormField
+              control={registerForm.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ім'я</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="Ваше ім'я"
+                      disabled={registerMutation.isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={registerForm.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Прізвище</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="Ваше прізвище"
+                      disabled={registerMutation.isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={registerForm.control}
+            name="emailOrPhone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email або номер телефону</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="example@email.com або +380123456789"
+                    disabled={registerMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={registerForm.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Пароль</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="password"
+                    placeholder="Мінімум 6 символів"
+                    disabled={registerMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={registerMutation.isPending}
+          >
+            {registerMutation.isPending ? "Реєстрація..." : "Створити акаунт"}
+          </Button>
+        </form>
+      </Form>
+    </div>
+  );
+
+  const renderVerify = () => (
+    <div className="space-y-6">
+      <div className="text-center">
+        <DialogTitle className="text-xl font-bold mb-2">
+          Підтвердження акаунта
+        </DialogTitle>
+        <p className="text-gray-600">
+          Введіть 6-значний код, що був надісланий
+        </p>
+      </div>
+
+      <Form {...verifyForm}>
+        <form onSubmit={verifyForm.handleSubmit((data) => verifyMutation.mutate(data))} className="space-y-4">
+          <FormField
+            control={verifyForm.control}
+            name="code"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Код підтвердження</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="123456"
+                    className="text-center text-2xl tracking-widest"
+                    maxLength={6}
+                    disabled={verifyMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={verifyMutation.isPending}
+          >
+            {verifyMutation.isPending ? "Підтвердження..." : "Підтвердити"}
+          </Button>
+        </form>
+      </Form>
+
+      <div className="text-center">
+        <Button
+          variant="ghost"
+          onClick={() => resendCodeMutation.mutate()}
+          disabled={resendCodeMutation.isPending}
+        >
+          {resendCodeMutation.isPending ? "Надсилання..." : "Надіслати код повторно"}
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-center text-2xl font-bold text-primary">
-            Вхід в акаунт
-          </DialogTitle>
-          <p className="text-center text-gray-600 mt-2">
-            Увійдіть або зареєструйтесь в Dream
-          </p>
+        <DialogHeader className="sr-only">
+          <DialogTitle>Авторизація</DialogTitle>
         </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Replit Auth Button */}
-          <Button 
-            onClick={handleReplitAuth}
-            size="lg"
-            className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-          >
-            <LogIn className="mr-2 h-5 w-5" />
-            Увійти через Replit
-          </Button>
-          
-          <div className="text-center">
-            <p className="text-sm text-gray-500">
-              Безпечна авторизація через Replit Account
-            </p>
-          </div>
-          
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-            <h3 className="font-semibold text-orange-800 mb-2 flex items-center">
-              <Shield className="mr-2 h-4 w-4" />
-              Ваші переваги з акаунтом:
-            </h3>
-            <ul className="text-sm text-orange-700 space-y-1">
-              <li>• Швидке оформлення замовлень</li>
-              <li>• Збереження улюблених товарів</li>
-              <li>• Історія покупок</li>
-              <li>• Персоналізовані рекомендації</li>
-            </ul>
-          </div>
-        </div>
+        
+        {authMode === 'choice' && renderChoice()}
+        {authMode === 'login' && renderLogin()}
+        {authMode === 'register' && renderRegister()}
+        {authMode === 'verify' && renderVerify()}
       </DialogContent>
     </Dialog>
   );

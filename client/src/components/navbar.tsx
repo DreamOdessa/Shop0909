@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -26,7 +26,8 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
   const [location, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [scrollY, setScrollY] = useState(0);
-  const { user, isAuthenticated } = useAuth();
+  const { user, logoutMutation } = useAuth();
+  const isAuthenticated = !!user;
   const { language, setLanguage, t } = useLanguage();
 
   useEffect(() => {
@@ -166,7 +167,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
                       </Link>
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem onClick={() => window.location.href = '/api/logout'}>
+                  <DropdownMenuItem onClick={() => logoutMutation.mutate()}>
                     {t('logout') || 'Вийти'}
                   </DropdownMenuItem>
                 </DropdownMenuContent>

@@ -26,14 +26,21 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (required for Replit Auth)
+// User storage table
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id").primaryKey(),
   email: varchar("email").unique(),
+  phone: varchar("phone").unique(),
+  password: varchar("password"),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, admin, editor
+  isVerified: boolean("is_verified").default(false),
+  verificationCode: varchar("verification_code"),
+  verificationExpiry: timestamp("verification_expiry"),
+  googleId: varchar("google_id").unique(),
+  appleId: varchar("apple_id").unique(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -264,3 +271,33 @@ export const insertOrderSchema = createInsertSchema(orders).pick({
 export const insertProductLikeSchema = createInsertSchema(productLikes).pick({
   productId: true,
 });
+
+// User schema
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  verificationCode: true,
+  verificationExpiry: true,
+});
+
+// Auth schemas
+export const loginSchema = z.object({
+  emailOrPhone: z.string().min(1, "Введіть email або номер телефону"),
+  password: z.string().min(6, "Пароль повинен містити мінімум 6 символів"),
+});
+
+export const registerSchema = z.object({
+  emailOrPhone: z.string().min(1, "Введіть email або номер телефону"),
+  password: z.string().min(6, "Пароль повинен містити мінімум 6 символів"),
+  firstName: z.string().min(1, "Введіть ім'я"),
+  lastName: z.string().min(1, "Введіть прізвище"),
+});
+
+export const verifyCodeSchema = z.object({
+  code: z.string().length(6, "Код повинен містити 6 цифр"),
+});
+
+export type LoginData = z.infer<typeof loginSchema>;
+export type RegisterData = z.infer<typeof registerSchema>;
+export type VerifyCodeData = z.infer<typeof verifyCodeSchema>;

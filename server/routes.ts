@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdminMiddleware } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdminMiddleware } from "./auth";
 import { 
   insertOrderSchema, 
   insertProductLikeSchema,

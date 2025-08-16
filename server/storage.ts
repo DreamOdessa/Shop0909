@@ -28,9 +28,13 @@ import { db } from "./db";
 import { eq, desc, asc, and, ilike, sql, count } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations (required for Replit Auth)
+  // User operations
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  getUserByEmailOrPhone(emailOrPhone: string): Promise<User | undefined>;
+  getUserByGoogleId(googleId: string): Promise<User | undefined>;
+  createUser(user: Partial<User>): Promise<User>;
+  verifyUser(id: string): Promise<User>;
+  updateVerificationCode(id: string, code: string, expiry: Date): Promise<User>;
 
   // Category operations
   getCategories(language?: string): Promise<(Category & { translations?: CategoryTranslation[] })[]>;
@@ -77,17 +81,60 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async getUserByEmailOrPhone(emailOrPhone: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        emailOrPhone.includes('@') 
+          ? eq(users.email, emailOrPhone)
+          : eq(users.phone, emailOrPhone)
+      );
+    return user;
+  }
+
+  async getUserByGoogleId(googleId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.googleId, googleId));
+    return user;
+  }
+
+  async createUser(userData: Partial<User>): Promise<User> {
+    const id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     const [user] = await db
       .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
+      .values({
+        ...userData,
+        id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any)
+      .returning();
+    return user;
+  }
+
+  async verifyUser(id: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        isVerified: true,
+        verificationCode: null,
+        verificationExpiry: null,
+        updatedAt: new Date(),
       })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateVerificationCode(id: string, code: string, expiry: Date): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        verificationCode: code,
+        verificationExpiry: expiry,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id))
       .returning();
     return user;
   }
