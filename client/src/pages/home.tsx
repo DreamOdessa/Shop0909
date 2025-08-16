@@ -66,7 +66,7 @@ export default function Home() {
         {/* Background with parallax effect */}
         <div className="absolute z-0" style={{ top: '-600px', left: '0', right: '0', height: 'calc(100% + 1000px)' }}>
           <img 
-            src="/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg" 
+            src={`/attached_assets/photo_2025-08-13_08-52-43_1755064419719.jpg?v=${Date.now()}`}
             alt="Fruits background"
             className="w-full h-full object-cover will-change-transform"
             style={{

@@ -35,7 +35,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
       {/* Background image with parallax effect extended to cover navbar area */}
       <div className="absolute inset-0 z-[-1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
         <img 
-          src="/attached_assets/IMG_6939 (3)_1755061636856.PNG" 
+          src={`/attached_assets/IMG_6939 (3)_1755061636856.PNG?v=${Date.now()}`}
           alt="Cocktails background"
           className="w-full h-full object-cover will-change-transform"
           style={{
@@ -57,7 +57,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <img 
-              src="/attached_assets/лого_1755062314440.png" 
+              src={`/attached_assets/лого_1755062314440.png?v=${Date.now()}`}
               alt="Dream Logo" 
               className="h-32 md:h-40 lg:h-48 w-auto mx-auto drop-shadow-xl"
             />

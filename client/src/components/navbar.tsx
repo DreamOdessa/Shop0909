@@ -59,7 +59,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             <Link href="/">
               <div className="flex items-center space-x-2 cursor-pointer">
                 <img 
-                  src="/attached_assets/IMG_4235_1755060142467.png" 
+                  src={`/attached_assets/IMG_4235_1755060142467.png?v=${Date.now()}`}
                   alt="Dream Logo" 
                   className="h-8 w-auto"
                 />
