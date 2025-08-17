@@ -12,6 +12,9 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [scrollY, setScrollY] = useState(0);
 
+  // Debug log for admin issue
+  console.log('HeroSection rendering:', { scrollY, isVisible });
+
   useEffect(() => {
     setIsVisible(true);
     
@@ -42,6 +45,8 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           style={{
             transform: `translate3d(0, ${scrollY * 0.3}px, 0)`,
           }}
+          onLoad={() => console.log('Background image loaded successfully')}
+          onError={() => console.log('Background image failed to load')}
         />
         <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/10 to-white/30"></div>
