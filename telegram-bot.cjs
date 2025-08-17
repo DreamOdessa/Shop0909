@@ -2,14 +2,18 @@
 // Run: node telegram-bot.js
 
 const https = require('https');
+const http = require('http');
 
 const BOT_TOKEN = '8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c';
-const API_BASE_URL = 'https://dreamukraine.replit.app';
+const API_BASE_URL = 'http://localhost:5000';
 
 // Simple HTTP request helper
 function makeRequest(url, options = {}) {
   return new Promise((resolve, reject) => {
-    const req = https.request(url, options, (res) => {
+    const isHttps = url.startsWith('https://');
+    const requestModule = isHttps ? https : http;
+    
+    const req = requestModule.request(url, options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => resolve({ status: res.statusCode, data }));
