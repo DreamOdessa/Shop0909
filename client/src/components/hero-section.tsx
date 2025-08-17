@@ -10,7 +10,7 @@ interface HeroSectionProps {
 export function HeroSection({ onShopNow }: HeroSectionProps) {
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
+
 
 
 
@@ -18,36 +18,21 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
 
   useEffect(() => {
     setIsVisible(true);
-    
-    // Parallax scroll effect with throttling for better performance
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setScrollY(window.scrollY);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image with parallax effect extended to cover navbar area */}
-      <div className="absolute inset-0 z-[1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
-        <img 
-          src={getCachedImageUrl("/attached_assets/IMG_6939 (3)_1755061636856.PNG")}
-          alt="Cocktails background"
-          className="w-full h-full object-cover will-change-transform"
-          style={{
-            transform: `translate3d(0, ${scrollY * 0.3}px, 0)`,
-          }}
-
-        />
+    <section 
+      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      style={{
+        backgroundImage: `url(${getCachedImageUrl("/attached_assets/IMG_6939 (3)_1755061636856.PNG")})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed'
+      }}
+    >
+      {/* Overlay effects */}
+      <div className="absolute inset-0 z-[1]">
         <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>
       </div>
