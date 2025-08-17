@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { AuthModal } from "@/components/auth-modal";
 import { OrderModal } from "@/components/order-modal";
+import { BurgerMenu } from "@/components/burger-menu";
 import { useLanguage } from "@/components/language-provider";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ export default function ProductDetail() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
+  const [burgerMenuOpen, setBurgerMenuOpen] = useState(false);
   const { language, t } = useLanguage();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -98,9 +100,11 @@ export default function ProductDetail() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
+        <BurgerMenu isOpen={burgerMenuOpen} setIsOpen={setBurgerMenuOpen} />
         <Navbar 
           onAuthOpen={() => setAuthModalOpen(true)}
           onFavoritesOpen={() => setFavoritesModalOpen(true)}
+          onMenuToggle={() => setBurgerMenuOpen(!burgerMenuOpen)}
         />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -129,9 +133,11 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="min-h-screen bg-gray-50">
+        <BurgerMenu isOpen={burgerMenuOpen} setIsOpen={setBurgerMenuOpen} />
         <Navbar 
           onAuthOpen={() => setAuthModalOpen(true)}
           onFavoritesOpen={() => setFavoritesModalOpen(true)}
+          onMenuToggle={() => setBurgerMenuOpen(!burgerMenuOpen)}
         />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
@@ -151,9 +157,11 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <BurgerMenu isOpen={burgerMenuOpen} setIsOpen={setBurgerMenuOpen} />
       <Navbar 
         onAuthOpen={() => setAuthModalOpen(true)}
         onFavoritesOpen={() => setFavoritesModalOpen(true)}
+        onMenuToggle={() => setBurgerMenuOpen(!burgerMenuOpen)}
       />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

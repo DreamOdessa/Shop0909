@@ -7,6 +7,7 @@ import { Newsletter } from "@/components/newsletter";
 import { Footer } from "@/components/footer";
 import { AuthModal } from "@/components/auth-modal";
 import { OrderModal } from "@/components/order-modal";
+import { BurgerMenu } from "@/components/burger-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
@@ -16,6 +17,7 @@ export default function Landing() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
+  const [burgerMenuOpen, setBurgerMenuOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string>();
   const { language, t } = useLanguage();
 
@@ -36,9 +38,11 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <BurgerMenu isOpen={burgerMenuOpen} setIsOpen={setBurgerMenuOpen} />
       <Navbar 
         onAuthOpen={() => setAuthModalOpen(true)}
         onFavoritesOpen={() => setFavoritesModalOpen(true)}
+        onMenuToggle={() => setBurgerMenuOpen(!burgerMenuOpen)}
       />
       
       <HeroSection onShopNow={handleShopNow} />
