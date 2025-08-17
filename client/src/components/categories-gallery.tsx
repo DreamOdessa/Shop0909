@@ -80,23 +80,25 @@ export default function CategoriesGallery() {
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   
-                  {/* Content - always show title, hide description and button until hover */}
+                  {/* Content - title moves up with description and button on hover */}
                   <div className="absolute bottom-0 left-0 right-0 p-6">
-                    {/* Title - always visible */}
-                    <h3 className="text-2xl font-bold text-white mb-4 transition-all duration-300">
-                      {translation?.name || "Unnamed Category"}
-                    </h3>
-                    
-                    {/* Description and button - hidden by default, slide up on hover */}
-                    <div className="transform translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
-                      {translation?.description && (
-                        <p className="text-white/90 text-sm mb-6 leading-relaxed">
-                          {translation.description}
-                        </p>
-                      )}
-                      <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
-                        Переглянути
-                      </button>
+                    <div className="transform translate-y-0 group-hover:-translate-y-4 transition-all duration-500 ease-out">
+                      {/* Title - always visible, moves up on hover */}
+                      <h3 className="text-2xl font-bold text-white mb-4">
+                        {translation?.name || "Unnamed Category"}
+                      </h3>
+                      
+                      {/* Description and button - hidden by default, appear and move up on hover */}
+                      <div className="transform translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
+                        {translation?.description && (
+                          <p className="text-white/90 text-sm mb-6 leading-relaxed">
+                            {translation.description}
+                          </p>
+                        )}
+                        <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                          Переглянути
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
