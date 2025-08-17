@@ -80,15 +80,15 @@ export default function CategoriesGallery() {
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   
-                  {/* Content - title at bottom, everything moves up on hover */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    {/* Title - at bottom by default, moves up on hover */}
-                    <h3 className="text-2xl font-bold text-white mb-0 group-hover:mb-4 group-hover:-translate-y-8 transition-all duration-500 ease-out">
+                  {/* Content container that moves as one unit */}
+                  <div className="absolute bottom-6 left-6 right-6 transform transition-all duration-500 ease-out group-hover:-translate-y-12">
+                    {/* Title - always visible */}
+                    <h3 className="text-2xl font-bold text-white mb-4">
                       {translation?.name || "Unnamed Category"}
                     </h3>
                     
-                    {/* Description and button - hidden below, slide up on hover */}
-                    <div className="transform translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out delay-100">
+                    {/* Description and button - hidden by default, appear on hover */}
+                    <div className="opacity-0 max-h-0 overflow-hidden group-hover:opacity-100 group-hover:max-h-40 transition-all duration-500 ease-out">
                       {translation?.description && (
                         <p className="text-white/90 text-sm mb-4 leading-relaxed">
                           {translation.description}
