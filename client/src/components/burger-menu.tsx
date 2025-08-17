@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { X } from 'lucide-react';
 interface CategoryWithTranslations {
   id: string;
@@ -17,6 +18,7 @@ interface BurgerMenuProps {
 }
 
 export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
+  const [, navigate] = useLocation();
   
   // Update burger button animation based on state
   useEffect(() => {
@@ -101,10 +103,12 @@ export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
                   animationFillMode: 'forwards'
                 }}
               >
-                <a
-                  href={`#category-${category.slug}`}
-                  onClick={() => setIsOpen(false)}
-                  className="block p-3 sm:p-4 rounded-lg bg-gradient-to-r from-orange-50 to-red-50 hover:from-orange-100 hover:to-red-100 transition-all duration-200 border border-orange-100 hover:border-orange-200 group"
+                <button
+                  onClick={() => {
+                    navigate(`/category/${category.slug}`);
+                    setIsOpen(false);
+                  }}
+                  className="w-full text-left p-3 sm:p-4 rounded-lg bg-gradient-to-r from-orange-50 to-red-50 hover:from-orange-100 hover:to-red-100 transition-all duration-200 border border-orange-100 hover:border-orange-200 group"
                 >
                   <h3 className="text-sm sm:text-base font-semibold text-gray-800 group-hover:text-orange-600 transition-colors">
                     {category.translations?.find((t: any) => t.language === 'uk')?.name || 
@@ -117,7 +121,7 @@ export function BurgerMenu({ isOpen, setIsOpen }: BurgerMenuProps) {
                       {category.translations.find((t: any) => t.language === 'uk')?.description}
                     </p>
                   )}
-                </a>
+                </button>
               </div>
             ))}
           </div>
