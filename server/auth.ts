@@ -317,8 +317,12 @@ export function setupAuth(app: Express) {
   app.get('/api/auth/google/callback', 
     (req, res, next) => {
       console.log("Google callback received, query params:", req.query);
+      if (!req.query.code) {
+        console.log("❌ No authorization code received from Google");
+        return res.redirect('/?error=google_auth_failed');
+      }
       passport.authenticate('google', { 
-        failureRedirect: '/',
+        failureRedirect: '/?error=google_auth_failed',
         failureMessage: true 
       })(req, res, next);
     },
