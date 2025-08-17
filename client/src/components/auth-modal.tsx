@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,8 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const [pendingUserId, setPendingUserId] = useState<string>('');
   const [verificationData, setVerificationData] = useState<{ userId: string; type: 'email' | 'phone' } | null>(null);
   const [registerData, setRegisterData] = useState<RegisterData | null>(null);
+  const [pollingPhone, setPollingPhone] = useState<string | null>(null);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
@@ -84,6 +86,14 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       setVerificationData({ userId: data.userId, type: data.type });
       setRegisterData(formData);
       setAuthMode('verify');
+      
+      // Start polling for verification if it's a phone number
+      const emailOrPhone = formData.emailOrPhone;
+      if (emailOrPhone.startsWith('+') || /^\d/.test(emailOrPhone)) {
+        setPollingPhone(emailOrPhone);
+        startVerificationPolling(emailOrPhone);
+      }
+      
       toast({ 
         title: "Код надіслано", 
         description: data.type === 'email' ? 'Перевірте електронну пошту' : 'Перейдіть до Telegram бота для підтвердження'
@@ -143,6 +153,49 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const handleGoogleLogin = () => {
     window.location.href = '/api/auth/google';
   };
+
+  // Polling for Telegram verification
+  const startVerificationPolling = (phone: string) => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+    }
+    
+    pollingIntervalRef.current = setInterval(async () => {
+      try {
+        const res = await apiRequest('GET', `/api/telegram/verification-status/${encodeURIComponent(phone)}`);
+        const data = await res.json();
+        
+        if (data.verified && data.user) {
+          // User was verified through Telegram
+          clearInterval(pollingIntervalRef.current!);
+          setPollingPhone(null);
+          
+          queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+          toast({ title: "✅ Верифікація успішна через Telegram!" });
+          onOpenChange(false);
+          setAuthMode('choice');
+        }
+      } catch (error) {
+        console.error('Polling error:', error);
+      }
+    }, 2000); // Check every 2 seconds
+  };
+
+  const stopVerificationPolling = () => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+    }
+    setPollingPhone(null);
+  };
+
+  // Cleanup polling on unmount or modal close
+  useEffect(() => {
+    if (!open) {
+      stopVerificationPolling();
+    }
+    return () => stopVerificationPolling();
+  }, [open]);
 
   const renderChoice = () => (
     <div className="space-y-6">
@@ -419,6 +472,14 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
             >
               Відкрити Telegram бот
             </Button>
+            {pollingPhone && (
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 mt-3">
+                <p className="text-sm text-green-700 dark:text-green-300 flex items-center">
+                  <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                  Очікуємо підтвердження через Telegram...
+                </p>
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-gray-600">

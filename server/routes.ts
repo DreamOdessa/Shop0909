@@ -531,13 +531,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (result) {
         // Clean up any pending verifications
         await storage.cleanupTelegramVerifications(phone);
-        res.json({ success: true, message: 'Верифікація успішна через контакт' });
+        res.json({ success: true, message: 'Верифікація успішна через контакт', user: result });
       } else {
         res.json({ success: false, message: 'Помилка верифікації' });
       }
     } catch (error) {
       console.error('Error verifying contact:', error);
       res.status(500).json({ success: false, message: 'Помилка сервера' });
+    }
+  });
+
+  // Check verification status by phone
+  app.get('/api/telegram/verification-status/:phone', async (req, res) => {
+    try {
+      const { phone } = req.params;
+      const user = await storage.getUserByPhone(phone);
+      
+      if (user && user.isVerified) {
+        res.json({ verified: true, user });
+      } else {
+        res.json({ verified: false });
+      }
+    } catch (error) {
+      console.error('Error checking verification status:', error);
+      res.status(500).json({ verified: false, error: 'Помилка сервера' });
     }
   });
 
