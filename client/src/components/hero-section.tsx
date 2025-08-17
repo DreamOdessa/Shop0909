@@ -22,7 +22,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   }, []);
 
   return (
-    <section className="hero-parallax-bg relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="hero-parallax-bg relative flex items-center justify-center overflow-hidden" style={{ minHeight: '85vh' }}>
 
       {/* Additional decorative elements */}
       <div className="absolute inset-0 overflow-hidden z-[15]">
