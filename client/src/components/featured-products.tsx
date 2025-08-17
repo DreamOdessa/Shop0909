@@ -3,6 +3,7 @@ import { useLanguage } from "@/components/language-provider";
 import { ProductCard } from "./product-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import backgroundImage from "@assets/photo_2025-08-13_08-48-21_1755451735134.jpg";
+import { useEffect, useState } from "react";
 
 interface FeaturedProductsProps {
   onOrderClick: (productId: string, availablePackages?: string[]) => void;
@@ -10,6 +11,16 @@ interface FeaturedProductsProps {
 
 export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {
   const { language, t } = useLanguage();
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const { data: productsData, isLoading } = useQuery({
     queryKey: ["/api/products", { featured: "true", lang: language, limit: "4" }],
@@ -17,17 +28,20 @@ export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {
 
   if (isLoading) {
     return (
-      <section 
-        className="py-16 bg-gray-50 relative overflow-hidden"
-        style={{
-          backgroundImage: `url(${backgroundImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          backgroundAttachment: 'fixed'
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-gray-50 relative overflow-hidden">
+        {/* Background image with parallax */}
+        <div className="absolute inset-0 z-[1]">
+          <img 
+            src={backgroundImage}
+            alt="Fruits background"
+            className="w-full h-full object-cover will-change-transform"
+            style={{
+              transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
+            }}
+          />
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-12">
             <Skeleton className="h-10 w-64 mx-auto mb-4" />
             <Skeleton className="h-6 w-48 mx-auto" />
