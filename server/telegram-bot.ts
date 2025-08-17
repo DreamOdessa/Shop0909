@@ -1,4 +1,5 @@
 import https from 'https';
+import http from 'http';
 
 const BOT_TOKEN = '8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c';
 
@@ -26,7 +27,10 @@ interface TelegramUpdate {
 
 function makeRequest(url: string, options: any = {}): Promise<any> {
   return new Promise((resolve, reject) => {
-    const req = https.request(url, options, (res) => {
+    const isHttps = url.startsWith('https:');
+    const requestModule = isHttps ? https : http;
+    
+    const req = requestModule.request(url, options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
