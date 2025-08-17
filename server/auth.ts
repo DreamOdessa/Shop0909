@@ -116,12 +116,16 @@ export function setupAuth(app: Express) {
 
   // Google Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    const callbackURL = process.env.REPLIT_DEV_DOMAIN 
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`
+      : "http://localhost:5000/api/auth/google/callback";
+    
+    console.log("Google OAuth callback URL:", callbackURL);
+    
     passport.use(new GoogleStrategy({
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`
-        : "http://localhost:5000/api/auth/google/callback"
+      callbackURL: callbackURL
     }, async (accessToken, refreshToken, profile, done) => {
       try {
         let user = await storage.getUserByGoogleId(profile.id);
@@ -305,11 +309,21 @@ export function setupAuth(app: Express) {
   });
 
   // Google OAuth routes
-  app.get('/api/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+  app.get('/api/auth/google', (req, res, next) => {
+    console.log("Starting Google OAuth authentication...");
+    passport.authenticate('google', { scope: ['profile', 'email'] })(req, res, next);
+  });
   
   app.get('/api/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
+    (req, res, next) => {
+      console.log("Google callback received, query params:", req.query);
+      passport.authenticate('google', { 
+        failureRedirect: '/',
+        failureMessage: true 
+      })(req, res, next);
+    },
     (req, res) => {
+      console.log("Google authentication successful:", req.user?.email);
       res.redirect('/');
     }
   );
