@@ -23,17 +23,16 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image with CSS parallax */}
+      {/* Background image with CSS parallax effect */}
       <div 
-        className="absolute inset-0 z-[10]"
-        style={{
+        className="absolute inset-0 z-[10]" 
+        style={{ 
+          top: '-200px', 
+          height: 'calc(100% + 400px)',
           backgroundImage: `url(/attached_assets/IMG_6939%20(3)_1755453004869.PNG)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          backgroundAttachment: 'fixed',
-          top: '-200px',
-          height: 'calc(100% + 400px)'
+          backgroundRepeat: 'no-repeat'
         }}
       ></div>
 
