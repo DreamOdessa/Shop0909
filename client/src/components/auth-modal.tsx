@@ -401,20 +401,20 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
             </p>
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
               <p className="font-semibold text-blue-700 dark:text-blue-300 mb-2">
-                @DreamVerificationBot
+                @DREAM_zakbot
               </p>
               <p className="text-sm text-gray-600 mb-2">
                 Натисніть /start та надішліть:
               </p>
               <div className="bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded text-sm font-mono">
-                {registerData?.emailOrPhone} 325659
+                {registerData?.emailOrPhone} 440459
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                * Код показаний тут для тестування. В реальному застосунку код буде в консолі сервера.
+                * Для тестування використовуйте код з консолі сервера (останній згенерований код)
               </p>
             </div>
             <Button 
-              onClick={() => window.open('https://t.me/DreamVerificationBot', '_blank')}
+              onClick={() => window.open('https://t.me/DREAM_zakbot', '_blank')}
               className="w-full bg-blue-500 hover:bg-blue-600 text-white"
             >
               Відкрити Telegram бот

@@ -3,8 +3,8 @@
 
 const https = require('https');
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN_HERE';
-const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:5000';
+const BOT_TOKEN = '8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c';
+const API_BASE_URL = 'https://dreamukraine.replit.app';
 
 // Simple HTTP request helper
 function makeRequest(url, options = {}) {

@@ -1,30 +1,20 @@
 # Налаштування Telegram бота для верифікації
 
-## Крок 1: Створення бота
+## Інформація про бота
 
-1. Відкрийте Telegram та знайдіть @BotFather
-2. Надішліть команду `/newbot`
-3. Введіть назву бота: `Dream Verification Bot`
-4. Введіть username бота: `DreamVerificationBot` (або інший доступний)
-5. Отримайте токен бота та збережіть його
+- **Назва**: Dream_ZAK  
+- **Username**: @DREAM_zakbot
+- **Токен**: 8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c
+- **URL**: https://t.me/DREAM_zakbot
 
-## Крок 2: Налаштування бота
-
-1. Створіть файл `.env` у корені проекту
-2. Додайте токен бота:
-```
-TELEGRAM_BOT_TOKEN=ваш_токен_тут
-API_BASE_URL=http://localhost:5000
-```
-
-## Крок 3: Запуск бота
+## Запуск бота
 
 ```bash
-# Встановіть залежності (якщо потрібно)
-npm install node-fetch
+# Запустіть бота у фоновому режимі
+nohup node telegram-bot.cjs > telegram-bot.log 2>&1 &
 
-# Запустіть бота
-node telegram-bot.js
+# Перевірити логи
+tail -f telegram-bot.log
 ```
 
 ## Як працює верифікація
