@@ -23,14 +23,19 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image */}
-      <div className="absolute inset-0 z-[10]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
-        <img 
-          src="/attached_assets/IMG_6939 (3)_1755453004869.PNG"
-          alt="Cocktails background"
-          className="w-full h-full object-cover"
-        />
-      </div>
+      {/* Background image with CSS parallax */}
+      <div 
+        className="absolute inset-0 z-[10]"
+        style={{
+          backgroundImage: `url(/attached_assets/IMG_6939%20(3)_1755453004869.PNG)`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed',
+          top: '-200px',
+          height: 'calc(100% + 400px)'
+        }}
+      ></div>
 
       {/* Additional decorative elements */}
       <div className="absolute inset-0 overflow-hidden z-[15]">
@@ -38,7 +43,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
       </div>
       
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
+      <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
         <div className="text-center">
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
