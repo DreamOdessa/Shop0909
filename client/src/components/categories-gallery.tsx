@@ -18,8 +18,10 @@ export function CategoriesGallery() {
   });
 
   useEffect(() => {
-    if (Array.isArray(categories) && categories.length >= 5) {
-      const items = categories.slice(0, 5).map((category: any, index: number) => ({
+    if (Array.isArray(categories) && categories.length >= 3) {
+      // Берем до 7 категорий, но минимум 3 для нормального отображения
+      const maxItems = Math.min(categories.length, 7);
+      const items = categories.slice(0, maxItems).map((category: any, index: number) => ({
         id: category.id,
         name: category.translations?.find((t: any) => t.language === language)?.name || category.slug,
         imageUrl: category.imageUrl || '/attached_assets/лого_1755062314440.png',
@@ -44,35 +46,25 @@ export function CategoriesGallery() {
     }
   };
 
-  const getScaleByPosition = (pos: number) => {
-    switch (pos) {
-      case 0: return 1;
-      case 1: return 1.4;
-      case 2: return 1.8; // Center (hero)
-      case 3: return 1.4;
-      case 4: return 1;
-      default: return 1;
-    }
+  const getScaleByPosition = (pos: number, totalItems: number) => {
+    const centerPos = Math.floor(totalItems / 2);
+    if (pos === centerPos) return 1.8; // Center (hero)
+    if (pos === centerPos - 1 || pos === centerPos + 1) return 1.4; // Adjacent to center
+    return 1; // Outer items
   };
 
-  const getZIndexByPosition = (pos: number) => {
-    switch (pos) {
-      case 0: return 1;
-      case 1: return 5;
-      case 2: return 10; // Center (highest)
-      case 3: return 5;
-      case 4: return 1;
-      default: return 1;
-    }
+  const getZIndexByPosition = (pos: number, totalItems: number) => {
+    const centerPos = Math.floor(totalItems / 2);
+    if (pos === centerPos) return 10; // Center (highest)
+    if (pos === centerPos - 1 || pos === centerPos + 1) return 5; // Adjacent to center
+    return 1; // Outer items
   };
 
-  const getOverlayOpacity = (pos: number) => {
-    switch (pos) {
-      case 1: return 'rgba(0,0,0,0.4)';
-      case 2: return 'transparent'; // No overlay for center
-      case 3: return 'rgba(0,0,0,0.4)';
-      default: return 'rgba(0,0,0,0.6)';
-    }
+  const getOverlayOpacity = (pos: number, totalItems: number) => {
+    const centerPos = Math.floor(totalItems / 2);
+    if (pos === centerPos) return 'transparent'; // No overlay for center
+    if (pos === centerPos - 1 || pos === centerPos + 1) return 'rgba(0,0,0,0.4)'; // Adjacent to center
+    return 'rgba(0,0,0,0.6)'; // Outer items
   };
 
   if (!categoryItems.length) {
@@ -106,15 +98,15 @@ export function CategoriesGallery() {
                 className="gallery-item"
                 data-pos={item.pos}
                 style={{
-                  transform: `translateX(calc(var(--gallery-width) * 0.2 * ${item.pos})) scale(${getScaleByPosition(item.pos)})`,
-                  zIndex: getZIndexByPosition(item.pos),
+                  transform: `translateX(calc(var(--gallery-width) * ${0.8 / (categoryItems.length - 1)} * ${item.pos})) scale(${getScaleByPosition(item.pos, categoryItems.length)})`,
+                  zIndex: getZIndexByPosition(item.pos, categoryItems.length),
                   backgroundImage: `url(${item.imageUrl})`,
                 }}
                 onClick={() => handleShuffle(item)}
               >
                 <div 
                   className="gallery-overlay"
-                  style={{ backgroundColor: getOverlayOpacity(item.pos) }}
+                  style={{ backgroundColor: getOverlayOpacity(item.pos, categoryItems.length) }}
                 />
                 <div className="gallery-content">
                   <h3 className="gallery-title">{item.name}</h3>

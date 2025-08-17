@@ -374,7 +374,7 @@
   position: relative;
   grid-column: 1;
   grid-row: 1;
-  width: calc(var(--gallery-width) / 5);
+  width: calc(var(--gallery-width) / 7);
   aspect-ratio: 1;
   cursor: pointer;
   background-position: center;
