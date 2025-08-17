@@ -21,18 +21,20 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   }, []);
 
   return (
-    <section 
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{
-        backgroundImage: `url(${getCachedImageUrl("/attached_assets/IMG_6939 (3)_1755061636856.PNG")})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      {/* Overlay effects */}
-      <div className="absolute inset-0 z-[1]">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background image with fixed parallax */}
+      <div 
+        className="absolute inset-0 z-[1]"
+        style={{
+          backgroundImage: `url(${getCachedImageUrl("/attached_assets/IMG_6939 (3)_1755061636856.PNG")})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed',
+          top: '-200px',
+          height: 'calc(100% + 400px)'
+        }}
+      >
         <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>
       </div>
