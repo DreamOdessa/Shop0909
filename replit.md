@@ -19,12 +19,13 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **Database schema updated** with new user fields: telegramId, telegramUsername, verification codes
 - **Session management** using PostgreSQL session storage with connect-pg-simple
 
-## Telegram Bot Integration
-- Created verification system where users register with phone numbers
-- System generates verification codes and stores them in telegram_verifications table
-- Users interact with @DreamVerificationBot to verify their phone numbers
-- Bot validates codes through API endpoints and links Telegram accounts to users
-- Verification expires in 10 minutes for security
+## Telegram Bot Integration - COMPLETED
+- **@DREAM_zakbot successfully deployed and working**
+- **Contact-based verification** - users click "Share Contact" button instead of manual code entry
+- **Automatic verification flow**: register on site → share contact in bot → instant verification
+- **API endpoints**: /api/telegram/check-phone and /api/telegram/verify-contact
+- **Simplified UX**: no manual code typing needed, just one button click in Telegram
+- **Working bot token**: 8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c
 
 # System Architecture
 
