@@ -22,20 +22,14 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   }, []);
 
   return (
-    <section 
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{
-        backgroundImage: `url(/attached_assets/IMG_6939%20(3)_1755453004869.PNG)`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      {/* Overlay effects */}
-      <div className="absolute inset-0 z-[1]">
-        <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background image */}
+      <div className="absolute inset-0 z-[10]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
+        <img 
+          src="/attached_assets/IMG_6939 (3)_1755453004869.PNG"
+          alt="Cocktails background"
+          className="w-full h-full object-cover"
+        />
       </div>
 
       {/* Additional decorative elements */}
