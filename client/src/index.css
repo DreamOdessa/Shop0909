@@ -342,6 +342,15 @@
   background: linear-gradient(135deg, #ea580c, #dc2626);
 }
 
+/* Hero section parallax background */
+.hero-parallax-bg {
+  background-image: url('/attached_assets/IMG_6939 (3)_1755453004869.PNG');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 @keyframes scaleIn {
   from {
     opacity: 0;
