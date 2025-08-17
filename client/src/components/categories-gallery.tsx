@@ -48,23 +48,32 @@ export function CategoriesGallery() {
 
   const getScaleByPosition = (pos: number, totalItems: number) => {
     const centerPos = Math.floor(totalItems / 2);
-    if (pos === centerPos) return 1.8; // Center (hero)
-    if (pos === centerPos - 1 || pos === centerPos + 1) return 1.4; // Adjacent to center
-    return 1; // Outer items
+    const distance = Math.abs(pos - centerPos);
+    
+    // Пирамидальное масштабирование - центр самый большой
+    if (distance === 0) return 2.2; // Center (hero) - еще больше
+    if (distance === 1) return 1.6; // Adjacent to center
+    if (distance === 2) return 1.2; // Second level
+    return 0.9; // Outer items - немного меньше
   };
 
   const getZIndexByPosition = (pos: number, totalItems: number) => {
     const centerPos = Math.floor(totalItems / 2);
-    if (pos === centerPos) return 10; // Center (highest)
-    if (pos === centerPos - 1 || pos === centerPos + 1) return 5; // Adjacent to center
-    return 1; // Outer items
+    const distance = Math.abs(pos - centerPos);
+    
+    // Z-index тоже пирамидальный
+    return 10 - distance; // Центр = 10, далее уменьшается
   };
 
   const getOverlayOpacity = (pos: number, totalItems: number) => {
     const centerPos = Math.floor(totalItems / 2);
-    if (pos === centerPos) return 'transparent'; // No overlay for center
-    if (pos === centerPos - 1 || pos === centerPos + 1) return 'rgba(0,0,0,0.4)'; // Adjacent to center
-    return 'rgba(0,0,0,0.6)'; // Outer items
+    const distance = Math.abs(pos - centerPos);
+    
+    // Пирамидальное затемнение - чем дальше от центра, тем темнее
+    if (distance === 0) return 'transparent'; // Center - без затемнения
+    if (distance === 1) return 'rgba(0,0,0,0.25)'; // Слегка затемнено
+    if (distance === 2) return 'rgba(0,0,0,0.45)'; // Средне затемнено
+    return 'rgba(0,0,0,0.65)'; // Сильно затемнено
   };
 
   if (!categoryItems.length) {
