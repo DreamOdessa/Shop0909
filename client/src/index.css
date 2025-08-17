@@ -418,8 +418,8 @@
 
 .gallery-item:hover {
   box-shadow: 0 25px 60px rgba(0,0,0,0.7);
-  transform: translateY(-15px) scale(1.25) !important;
   z-index: 50 !important;
+  transform: translateX(calc(var(--gallery-width) * (1.0 / (var(--total-items) - 1)) * var(--item-pos) - var(--gallery-width) * 0.5)) translateY(-15px) scale(1.25) !important;
 }
 
 /* Текст показывается только при наведении */
