@@ -22,16 +22,29 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section 
+      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      style={{
+        backgroundImage: `url(/attached_assets/IMG_6939%20(3)_1755453004869.PNG)`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed'
+      }}
+    >
+      {/* Overlay effects */}
+      <div className="absolute inset-0 z-[1]">
+        <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>
+      </div>
 
-      
       {/* Additional decorative elements */}
       <div className="absolute inset-0 overflow-hidden z-[15]">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
       </div>
       
-      <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
         <div className="text-center">
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
