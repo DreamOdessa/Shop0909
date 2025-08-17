@@ -8,6 +8,7 @@ interface Category {
   imageUrl: string | null;
   sortOrder: number;
   translations: {
+    language: string;
     name: string;
     description: string | null;
   }[];
@@ -44,8 +45,11 @@ export default function CategoriesGallery() {
     .filter(cat => cat.translations.length > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
+  // Duplicate categories for infinite scroll effect
+  const duplicatedCategories = [...activeCategories, ...activeCategories];
+
   return (
-    <section className="py-16 bg-white">
+    <section className="py-16 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
@@ -56,26 +60,50 @@ export default function CategoriesGallery() {
           </p>
         </div>
 
-        <main className="page-content">
-          {activeCategories.map((category) => {
-            const translation = category.translations.find(t => t.name) || category.translations[0];
-            return (
-              <div 
-                key={category.id} 
-                className="card"
-                style={{
-                  backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`
-                }}
-              >
-                <div className="content">
-                  <h2 className="title">{translation.name}</h2>
-                  <p className="copy">{translation.description || 'Переглянути всі товари цієї категорії'}</p>
-                  <button className="btn">Переглянути</button>
+        <div className="relative">
+          <div className="categories-carousel flex gap-8 animate-infinite-scroll">
+            {duplicatedCategories.map((category, index) => {
+              const translation = category.translations.find(t => t.language === language) || 
+                                category.translations.find(t => t.name) || 
+                                category.translations[0];
+              
+              return (
+                <div 
+                  key={`${category.id}-${index}`}
+                  className="group relative flex-shrink-0 w-80 h-96 overflow-hidden rounded-2xl bg-white shadow-xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
+                  style={{
+                    backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                >
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  
+                  {/* Content - always show title, hide description and button until hover */}
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    {/* Title - always visible */}
+                    <h3 className="text-2xl font-bold text-white mb-4 transition-all duration-300">
+                      {translation?.name || "Unnamed Category"}
+                    </h3>
+                    
+                    {/* Description and button - hidden by default, slide up on hover */}
+                    <div className="transform translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
+                      {translation?.description && (
+                        <p className="text-white/90 text-sm mb-6 leading-relaxed">
+                          {translation.description}
+                        </p>
+                      )}
+                      <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Переглянути
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </main>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -351,6 +351,28 @@
   background-attachment: fixed;
 }
 
+/* Categories Carousel Animation */
+@keyframes infinite-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-infinite-scroll {
+  animation: infinite-scroll 30s linear infinite;
+}
+
+.categories-carousel {
+  width: max-content;
+}
+
+.categories-carousel:hover {
+  animation-play-state: paused;
+}
+
 /* Categories Gallery Styles - точно как в CodePen hexagoncircle */
 :root {
   --d: 700ms;
