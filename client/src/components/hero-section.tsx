@@ -39,7 +39,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background image with parallax effect extended to cover navbar area */}
-      <div className="absolute inset-0 z-[-1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
+      <div className="absolute inset-0 z-[1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
         <img 
           src="/attached_assets/IMG_6939 (3)_1755061636856.PNG"
           alt="Cocktails background"
@@ -50,8 +50,8 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           onLoad={() => console.log('✅ Background image loaded successfully')}
           onError={() => console.log('❌ Background image failed to load')}
         />
-        <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px]"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/10 to-white/30"></div>
+        <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>
       </div>
       
       {/* Additional decorative elements */}
@@ -60,7 +60,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
       </div>
       
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
         <div className="text-center">
           {/* Logo */}
           <div className={`mb-8 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
