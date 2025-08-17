@@ -47,33 +47,45 @@ export function CategoriesGallery() {
   };
 
   const getScaleByPosition = (pos: number, totalItems: number) => {
-    const centerPos = Math.floor(totalItems / 2);
-    const distance = Math.abs(pos - centerPos);
-    
-    // Пирамидальное масштабирование - центр самый большой
-    if (distance === 0) return 3.0; // Center (hero) - намного больше
-    if (distance === 1) return 2.2; // Adjacent to center
-    if (distance === 2) return 1.8; // Second level
-    return 1.3; // Outer items - тоже увеличены
+    // Как в оригинале CodePen - фиксированные значения для позиций
+    switch (pos) {
+      case 0: return 1;
+      case 1: return 1.4;
+      case 2: return 1.8;
+      case 3: return 2.0; // Центр для 7 элементов
+      case 4: return 1.8;
+      case 5: return 1.4;
+      case 6: return 1;
+      default: return 1;
+    }
   };
 
   const getZIndexByPosition = (pos: number, totalItems: number) => {
-    const centerPos = Math.floor(totalItems / 2);
-    const distance = Math.abs(pos - centerPos);
-    
-    // Z-index тоже пирамидальный
-    return 10 - distance; // Центр = 10, далее уменьшается
+    // Как в оригинале CodePen
+    switch (pos) {
+      case 0: return 1;
+      case 1: return 5;
+      case 2: return 10;
+      case 3: return 15; // Центр - максимальный z-index
+      case 4: return 10;
+      case 5: return 5;
+      case 6: return 1;
+      default: return 1;
+    }
   };
 
   const getOverlayOpacity = (pos: number, totalItems: number) => {
-    const centerPos = Math.floor(totalItems / 2);
-    const distance = Math.abs(pos - centerPos);
-    
-    // Пирамидальное затемнение - чем дальше от центра, тем темнее
-    if (distance === 0) return 'transparent'; // Center - без затемнения
-    if (distance === 1) return 'rgba(0,0,0,0.25)'; // Слегка затемнено
-    if (distance === 2) return 'rgba(0,0,0,0.45)'; // Средне затемнено
-    return 'rgba(0,0,0,0.65)'; // Сильно затемнено
+    // Как в оригинале CodePen
+    switch (pos) {
+      case 0: return 'rgba(0,0,0,0.6)';
+      case 1: return 'rgba(0,0,0,0.4)';
+      case 2: return 'rgba(0,0,0,0.4)';
+      case 3: return 'transparent'; // Центр
+      case 4: return 'rgba(0,0,0,0.4)';
+      case 5: return 'rgba(0,0,0,0.4)';
+      case 6: return 'rgba(0,0,0,0.6)';
+      default: return 'rgba(0,0,0,0.6)';
+    }
   };
 
   if (!categoryItems.length) {
@@ -107,13 +119,11 @@ export function CategoriesGallery() {
                 className="gallery-item"
                 data-pos={item.pos}
                 style={{
-                  '--item-pos': item.pos,
-                  '--total-items': categoryItems.length,
-                  '--pos-ratio': 1.0 / (categoryItems.length - 1),
-                  transform: `translateX(calc(var(--gallery-width) * ${1.0 / (categoryItems.length - 1)} * ${item.pos} - var(--gallery-width) * 0.5)) scale(${getScaleByPosition(item.pos, categoryItems.length)})`,
+                  translate: `calc(var(--gallery-width) * 0.2 * ${item.pos})`,
+                  scale: getScaleByPosition(item.pos, categoryItems.length),
                   zIndex: getZIndexByPosition(item.pos, categoryItems.length),
                   backgroundImage: `url(${item.imageUrl})`,
-                }}
+                } as React.CSSProperties}
                 onClick={() => handleShuffle(item)}
               >
                 <div 
