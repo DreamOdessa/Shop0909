@@ -85,9 +85,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      res.json(req.user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -97,7 +95,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get user's liked products
   app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const language = req.query.lang as string;
       const likedProducts = await storage.getUserLikedProducts(userId, language);
       res.json(likedProducts);
@@ -187,7 +185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product likes (authenticated)
   app.post('/api/products/:id/like', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.id;
       const { id: productId } = req.params;
 
       const result = await storage.toggleProductLike(userId, productId);
@@ -200,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/users/liked-products', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.id;
       const language = req.query.lang as string;
       const products = await storage.getUserLikedProducts(userId, language);
       res.json(products);
@@ -214,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.id;
       
       const cartItems = await storage.getCartItems(sessionId, userId);
       res.json(cartItems);
@@ -227,7 +225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.id;
       const { productId, packageSize, quantity = 1 } = req.body;
       
       const cartItem = await storage.addToCart({
@@ -272,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/cart', async (req: any, res) => {
     try {
       const sessionId = req.sessionID;
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.id;
       
       await storage.clearCart(sessionId, userId);
       res.json({ message: "Cart cleared" });
@@ -331,8 +329,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes (protected)
   app.get('/api/admin/orders', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user?.claims?.sub);
-      if (user?.role !== 'admin' && user?.role !== 'editor') {
+      if (req.user?.role !== 'admin' && req.user?.role !== 'editor') {
         return res.status(403).json({ message: "Access denied" });
       }
 
