@@ -125,8 +125,8 @@ async function processUpdate(update) {
     try {
       // Check if verification exists
       const checkUrl = `${API_BASE_URL}/api/telegram/verification/${encodeURIComponent(phone)}/${code}`;
-      const checkResponse = await fetch(checkUrl);
-      const checkData = await checkResponse.json();
+      const checkResponse = await makeRequest(checkUrl);
+      const checkData = JSON.parse(checkResponse.data);
 
       if (!checkData.success) {
         await sendMessage(chatId, 
@@ -137,7 +137,7 @@ async function processUpdate(update) {
       }
 
       // Verify the code
-      const verifyResponse = await fetch(`${API_BASE_URL}/api/telegram/verify`, {
+      const verifyResponse = await makeRequest(`${API_BASE_URL}/api/telegram/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -148,7 +148,7 @@ async function processUpdate(update) {
         })
       });
 
-      const verifyData = await verifyResponse.json();
+      const verifyData = JSON.parse(verifyResponse.data);
 
       if (verifyData.success) {
         await sendMessage(chatId, 
@@ -176,6 +176,7 @@ async function processUpdate(update) {
       'Надішліть номер телефону та код у форматі:\n' +
       '<code>+380730672127 123456</code>'
     );
+  }
   }
 }
 
