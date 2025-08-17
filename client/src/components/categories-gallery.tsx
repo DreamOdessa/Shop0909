@@ -51,10 +51,10 @@ export function CategoriesGallery() {
     const distance = Math.abs(pos - centerPos);
     
     // Пирамидальное масштабирование - центр самый большой
-    if (distance === 0) return 2.2; // Center (hero) - еще больше
-    if (distance === 1) return 1.6; // Adjacent to center
-    if (distance === 2) return 1.2; // Second level
-    return 0.9; // Outer items - немного меньше
+    if (distance === 0) return 3.0; // Center (hero) - намного больше
+    if (distance === 1) return 2.2; // Adjacent to center
+    if (distance === 2) return 1.8; // Second level
+    return 1.3; // Outer items - тоже увеличены
   };
 
   const getZIndexByPosition = (pos: number, totalItems: number) => {
