@@ -531,7 +531,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (result) {
         // Clean up any pending verifications
         await storage.cleanupTelegramVerifications(phone);
-        res.json({ success: true, message: 'Верифікація успішна через контакт', user: result });
+        
+        // Auto-login the verified user by creating a session
+        req.login(result, (err) => {
+          if (err) {
+            console.error('Auto-login error:', err);
+            return res.json({ success: true, message: 'Верифікація успішна, але автологін не вдався', user: result });
+          }
+          res.json({ success: true, message: 'Верифікація успішна через контакт', user: result, autoLogin: true });
+        });
       } else {
         res.json({ success: false, message: 'Помилка верифікації' });
       }
@@ -548,7 +556,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUserByPhone(phone);
       
       if (user && user.isVerified) {
-        res.json({ verified: true, user });
+        // Auto-login if verified but not authenticated
+        if (!req.isAuthenticated()) {
+          req.login(user, (err) => {
+            if (err) {
+              console.error('Auto-login error during status check:', err);
+              return res.json({ verified: true, user, autoLogin: false });
+            }
+            res.json({ verified: true, user, autoLogin: true });
+          });
+        } else {
+          res.json({ verified: true, user, autoLogin: true });
+        }
       } else {
         res.json({ verified: false });
       }
