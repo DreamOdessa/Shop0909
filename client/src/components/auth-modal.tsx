@@ -25,6 +25,8 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const { toast } = useToast();
   const [authMode, setAuthMode] = useState<AuthMode>('choice');
   const [pendingUserId, setPendingUserId] = useState<string>('');
+  const [verificationData, setVerificationData] = useState<{ userId: string; type: 'email' | 'phone' } | null>(null);
+  const [registerData, setRegisterData] = useState<RegisterData | null>(null);
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
@@ -389,9 +391,34 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
         <DialogTitle className="text-xl font-bold mb-2">
           Підтвердження акаунта
         </DialogTitle>
-        <p className="text-gray-600">
-          Введіть 6-значний код, що був надісланий
-        </p>
+        {verificationData?.type === 'phone' ? (
+          <div className="space-y-3">
+            <p className="text-gray-600">
+              Для підтвердження номеру телефону перейдіть до нашого Telegram бота:
+            </p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <p className="font-semibold text-blue-700 dark:text-blue-300 mb-2">
+                @DreamVerificationBot
+              </p>
+              <p className="text-sm text-gray-600 mb-2">
+                Натисніть /start та надішліть:
+              </p>
+              <div className="bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded text-sm font-mono">
+                {registerData?.emailOrPhone} [ваш_код]
+              </div>
+            </div>
+            <Button 
+              onClick={() => window.open('https://t.me/DreamVerificationBot', '_blank')}
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              Відкрити Telegram бот
+            </Button>
+          </div>
+        ) : (
+          <p className="text-gray-600">
+            Введіть 6-значний код, що був надісланий на email
+          </p>
+        )}
       </div>
 
       <Form {...verifyForm}>

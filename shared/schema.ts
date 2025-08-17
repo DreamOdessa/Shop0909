@@ -41,8 +41,21 @@ export const users = pgTable("users", {
   verificationExpiry: timestamp("verification_expiry"),
   googleId: varchar("google_id").unique(),
   appleId: varchar("apple_id").unique(),
+  telegramId: varchar("telegram_id").unique(),
+  telegramUsername: varchar("telegram_username"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Telegram verification table for temporary verification data
+export const telegramVerifications = pgTable("telegram_verifications", {
+  id: varchar("id").primaryKey(),
+  phone: varchar("phone").notNull(),
+  code: varchar("code").notNull(),
+  telegramId: varchar("telegram_id"),
+  verified: boolean("verified").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(),
 });
 
 // Categories table

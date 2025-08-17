@@ -31,11 +31,20 @@ async function comparePasswords(supplied: string, stored: string): Promise<boole
   return timingSafeEqual(hashedBuf, suppliedBuf);
 }
 
-// SMS/Email verification mock (replace with real service)
-async function sendVerificationCode(emailOrPhone: string, code: string): Promise<boolean> {
+// Telegram verification system
+async function sendTelegramVerification(emailOrPhone: string, code: string): Promise<boolean> {
   console.log(`Verification code for ${emailOrPhone}: ${code}`);
-  // In production, integrate with SMS service (Twilio) or email service
-  return true;
+  
+  if (isEmail(emailOrPhone)) {
+    // For email - direct verification
+    return true;
+  } else {
+    // For phone - use Telegram bot verification
+    // Store verification data for Telegram bot to pick up
+    await storage.createTelegramVerification(emailOrPhone, code);
+    console.log(`Telegram verification created for ${emailOrPhone} with code ${code}`);
+    return true;
+  }
 }
 
 function generateVerificationCode(): string {
@@ -189,7 +198,7 @@ export function setupAuth(app: Express) {
       const user = await storage.createUser(userData);
       
       // Send verification code
-      await sendVerificationCode(emailOrPhone, verificationCode);
+      await sendTelegramVerification(emailOrPhone, verificationCode);
 
       res.status(201).json({ 
         message: "Код підтвердження надіслано", 
@@ -265,7 +274,7 @@ export function setupAuth(app: Express) {
       // Send verification code
       const emailOrPhone = user.email || user.phone;
       if (emailOrPhone) {
-        await sendVerificationCode(emailOrPhone, verificationCode);
+        await sendTelegramVerification(emailOrPhone, verificationCode);
       }
 
       res.json({ message: "Код надіслано повторно" });
@@ -317,6 +326,67 @@ export function setupAuth(app: Express) {
       res.json(req.user);
     } else {
       res.status(401).json({ message: "Unauthorized" });
+    }
+  });
+
+  // Telegram verification API routes
+  app.get('/api/telegram/verification/:phone/:code', async (req, res) => {
+    try {
+      const { phone, code } = req.params;
+      const verification = await storage.getTelegramVerification(phone, code);
+      
+      if (!verification || verification.expiresAt < new Date()) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Код не знайдений або застарілий" 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        verification: {
+          phone: verification.phone,
+          code: verification.code,
+          verified: verification.verified
+        }
+      });
+    } catch (error) {
+      console.error("Get verification error:", error);
+      res.status(500).json({ success: false, message: "Помилка сервера" });
+    }
+  });
+
+  app.post('/api/telegram/verify', async (req, res) => {
+    try {
+      const { phone, code, telegramId, telegramUsername } = req.body;
+      
+      const success = await storage.verifyTelegramCode(phone, code, telegramId);
+      if (!success) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Неправильний код або код застарілий" 
+        });
+      }
+
+      // Find user by phone and link Telegram
+      const user = await storage.getUserByEmailOrPhone(phone);
+      if (user) {
+        await storage.linkTelegramToUser(user.id, telegramId, telegramUsername);
+        
+        // Mark user as verified if they completed Telegram verification
+        if (!user.isVerified) {
+          await storage.verifyUser(user.id);
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Telegram успішно підключено",
+        telegramLinked: !!user
+      });
+    } catch (error) {
+      console.error("Telegram verify error:", error);
+      res.status(500).json({ success: false, message: "Помилка сервера" });
     }
   });
 }

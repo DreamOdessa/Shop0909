@@ -8,6 +8,24 @@ Preferred communication style: Simple, everyday language.
 Preferred language: Russian - user prefers communication in Russian language.
 Interface language: Ukrainian - Ukrainian is the default/primary interface language for the application, with Russian and English as secondary language options for convenience.
 
+# Recent Changes (August 17, 2025)
+
+## Authentication System Overhaul
+- **Removed Replit Auth completely** and implemented custom authentication system
+- **Manual registration/login** with email or phone number support
+- **Google OAuth integration** using passport-google-oauth20
+- **Telegram verification system** replacing SMS - users verify phone numbers through a Telegram bot
+- **Admin rights** restricted exclusively to denyakray@gmail.com email
+- **Database schema updated** with new user fields: telegramId, telegramUsername, verification codes
+- **Session management** using PostgreSQL session storage with connect-pg-simple
+
+## Telegram Bot Integration
+- Created verification system where users register with phone numbers
+- System generates verification codes and stores them in telegram_verifications table
+- Users interact with @DreamVerificationBot to verify their phone numbers
+- Bot validates codes through API endpoints and links Telegram accounts to users
+- Verification expires in 10 minutes for security
+
 # System Architecture
 
 ## Frontend Architecture

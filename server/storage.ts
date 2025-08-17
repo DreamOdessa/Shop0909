@@ -7,6 +7,7 @@ import {
   productLikes,
   cartItems,
   orders,
+  telegramVerifications,
   type User,
   type UpsertUser,
   type Category,
@@ -35,6 +36,12 @@ export interface IStorage {
   createUser(user: Partial<User>): Promise<User>;
   verifyUser(id: string): Promise<User>;
   updateVerificationCode(id: string, code: string, expiry: Date): Promise<User>;
+  
+  // Telegram verification operations
+  createTelegramVerification(phone: string, code: string): Promise<void>;
+  getTelegramVerification(phone: string, code: string): Promise<any>;
+  verifyTelegramCode(phone: string, code: string, telegramId: string): Promise<boolean>;
+  linkTelegramToUser(userId: string, telegramId: string, telegramUsername?: string): Promise<User>;
 
   // Category operations
   getCategories(language?: string): Promise<(Category & { translations?: CategoryTranslation[] })[]>;
@@ -135,6 +142,60 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date(),
       })
       .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  // Telegram verification operations
+  async createTelegramVerification(phone: string, code: string): Promise<void> {
+    const id = Math.random().toString(36).substring(2, 15);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
+    
+    await db.insert(telegramVerifications).values({
+      id,
+      phone,
+      code,
+      expiresAt,
+      createdAt: new Date()
+    });
+  }
+
+  async getTelegramVerification(phone: string, code: string): Promise<any> {
+    const [verification] = await db
+      .select()
+      .from(telegramVerifications)
+      .where(and(
+        eq(telegramVerifications.phone, phone),
+        eq(telegramVerifications.code, code),
+        eq(telegramVerifications.verified, false)
+      ));
+    return verification;
+  }
+
+  async verifyTelegramCode(phone: string, code: string, telegramId: string): Promise<boolean> {
+    const verification = await this.getTelegramVerification(phone, code);
+    if (!verification || verification.expiresAt < new Date()) {
+      return false;
+    }
+
+    // Mark as verified and link Telegram ID
+    await db
+      .update(telegramVerifications)
+      .set({ verified: true, telegramId })
+      .where(eq(telegramVerifications.id, verification.id));
+
+    return true;
+  }
+
+  async linkTelegramToUser(userId: string, telegramId: string, telegramUsername?: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        telegramId, 
+        telegramUsername,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
       .returning();
     return user;
   }
