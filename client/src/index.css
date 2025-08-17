@@ -353,7 +353,7 @@
 
 /* Categories Gallery Styles */
 :root {
-  --gallery-width: min(1000px, 90vw);
+  --gallery-width: min(1200px, 95vw);
 }
 
 .categories-gallery {
@@ -413,8 +413,8 @@
 }
 
 .gallery-item:hover {
-  box-shadow: 0 12px 35px rgba(0,0,0,0.5);
-  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  transform: translateY(-8px) scale(1.15);
 }
 
 /* Текст показывается только при наведении */
