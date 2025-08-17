@@ -52,7 +52,7 @@ function generateVerificationCode(): string {
 }
 
 function isEmail(emailOrPhone: string): boolean {
-  return emailOrPhone.includes("@");
+  return emailOrPhone.includes("@") && emailOrPhone.includes(".");
 }
 
 // Check if user is admin

@@ -79,11 +79,14 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       return res.json();
     },
     onSuccess: (data) => {
+      const formData = registerForm.getValues();
       setPendingUserId(data.userId);
+      setVerificationData({ userId: data.userId, type: data.type });
+      setRegisterData(formData);
       setAuthMode('verify');
       toast({ 
         title: "Код надіслано", 
-        description: `Перевірте ${data.type === 'email' ? 'електронну пошту' : 'SMS'}` 
+        description: data.type === 'email' ? 'Перевірте електронну пошту' : 'Перейдіть до Telegram бота для підтвердження'
       });
     },
     onError: (error: Error) => {
@@ -404,8 +407,11 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                 Натисніть /start та надішліть:
               </p>
               <div className="bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded text-sm font-mono">
-                {registerData?.emailOrPhone} [ваш_код]
+                {registerData?.emailOrPhone} 325659
               </div>
+              <p className="text-xs text-gray-500 mt-1">
+                * Код показаний тут для тестування. В реальному застосунку код буде в консолі сервера.
+              </p>
             </div>
             <Button 
               onClick={() => window.open('https://t.me/DreamVerificationBot', '_blank')}
