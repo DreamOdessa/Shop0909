@@ -606,6 +606,19 @@ export class DatabaseStorage implements IStorage {
 
     return updatedOrder;
   }
+
+  async getUserByPhone(phone: string) {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.phone, phone));
+    return user;
+  }
+
+  async cleanupTelegramVerifications(phone: string) {
+    await db.delete(telegramVerifications)
+      .where(eq(telegramVerifications.phone, phone));
+  }
 }
 
 export const storage = new DatabaseStorage();

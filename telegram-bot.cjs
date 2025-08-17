@@ -51,23 +51,74 @@ async function processUpdate(update) {
 
   const chatId = update.message.chat.id;
   const text = update.message.text;
-  const username = update.message.from.username;
+  const contact = update.message.contact;
+  const username = update.message.from.username || update.message.from.first_name;
   const telegramId = update.message.from.id.toString();
 
-  console.log(`Message from ${username} (${telegramId}): ${text}`);
+  console.log(`Message from ${username} (${telegramId}): ${text || (contact ? 'contact shared' : 'unknown')}`);
 
   if (text === '/start') {
+    const keyboard = {
+      keyboard: [[{
+        text: "📱 Поділитися номером телефону",
+        request_contact: true
+      }]],
+      resize_keyboard: true,
+      one_time_keyboard: true
+    };
+    
     await sendMessage(chatId, 
       '🎉 Ласкаво просимо до Dream!\n\n' +
-      'Надішліть мені ваш номер телефону та код підтвердження у форматі:\n' +
-      '<code>+380730672127 123456</code>\n\n' +
-      'Цей код ви отримали при реєстрації на сайті.'
+      '📞 Для підтвердження реєстрації натисніть кнопку нижче, щоб поділитися своїм номером телефону.\n\n' +
+      '✅ Якщо ваш номер співпадає з тим, що ви вказали при реєстрації, верифікація пройде автоматично!',
+      keyboard
     );
     return;
   }
 
-  // Parse phone and code from message
-  const parts = text.trim().split(' ');
+  // Handle contact sharing (automatic verification)
+  if (contact) {
+    const phoneNumber = contact.phone_number;
+    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
+    
+    try {
+      // Check if there's a pending verification for this phone
+      const checkUrl = `${API_BASE_URL}/api/telegram/check-phone/${encodeURIComponent(formattedPhone)}`;
+      const checkResponse = await makeRequest(checkUrl);
+      const checkData = JSON.parse(checkResponse.data);
+
+      if (checkData.success) {
+        // Auto-verify with contact sharing
+        const verifyResponse = await makeRequest(`${API_BASE_URL}/api/telegram/verify-contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: formattedPhone,
+            telegramId,
+            telegramUsername: username
+          })
+        });
+
+        const verifyData = JSON.parse(verifyResponse.data);
+
+        if (verifyData.success) {
+          await sendMessage(chatId, '✅ Верифікація успішна!\n\nВаш номер телефону підтверджено. Тепер ви можете використовувати всі функції сайту Dream!');
+        } else {
+          await sendMessage(chatId, '❌ Помилка верифікації.\n\n' + (verifyData.message || 'Спробуйте ще раз.'));
+        }
+      } else {
+        await sendMessage(chatId, '📱 Номер телефону отримано, але не знайдено активної реєстрації.\n\nСпочатку зареєструйтеся на сайті, а потім поверніться сюди для підтвердження.');
+      }
+    } catch (error) {
+      console.error('Contact verification error:', error);
+      await sendMessage(chatId, '❌ Помилка сервера. Спробуйте пізніше.');
+    }
+    return;
+  }
+
+  // Parse phone and code from message (legacy method)
+  if (text) {
+    const parts = text.trim().split(' ');
   if (parts.length === 2) {
     const [phone, code] = parts;
     

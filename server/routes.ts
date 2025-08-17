@@ -493,6 +493,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Additional Telegram verification endpoints for contact sharing
+  app.get('/api/telegram/check-phone/:phone', async (req, res) => {
+    try {
+      const { phone } = req.params;
+      const user = await storage.getUserByPhone(phone);
+      
+      if (user && !user.isVerified) {
+        res.json({ success: true, message: 'Користувач знайдений, можна верифікувати' });
+      } else if (user && user.isVerified) {
+        res.json({ success: false, message: 'Користувач вже верифікований' });
+      } else {
+        res.json({ success: false, message: 'Користувач не знайдений' });
+      }
+    } catch (error) {
+      console.error('Error checking phone:', error);
+      res.status(500).json({ success: false, message: 'Помилка сервера' });
+    }
+  });
+
+  app.post('/api/telegram/verify-contact', async (req, res) => {
+    try {
+      const { phone, telegramId, telegramUsername } = req.body;
+      
+      // Find unverified user by phone
+      const user = await storage.getUserByPhone(phone);
+      if (!user) {
+        return res.json({ success: false, message: 'Користувач не знайдений' });
+      }
+      
+      if (user.isVerified) {
+        return res.json({ success: false, message: 'Користувач вже верифікований' });
+      }
+
+      // Verify user with Telegram data
+      const result = await storage.verifyUserWithTelegram(phone, telegramId, telegramUsername);
+      if (result) {
+        // Clean up any pending verifications
+        await storage.cleanupTelegramVerifications(phone);
+        res.json({ success: true, message: 'Верифікація успішна через контакт' });
+      } else {
+        res.json({ success: false, message: 'Помилка верифікації' });
+      }
+    } catch (error) {
+      console.error('Error verifying contact:', error);
+      res.status(500).json({ success: false, message: 'Помилка сервера' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

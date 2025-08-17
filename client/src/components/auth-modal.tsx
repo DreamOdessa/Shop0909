@@ -404,13 +404,13 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                 @DREAM_zakbot
               </p>
               <p className="text-sm text-gray-600 mb-2">
-                Натисніть /start та надішліть:
+                1. Натисніть /start у Telegram боті
               </p>
-              <div className="bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded text-sm font-mono">
-                {registerData?.emailOrPhone} 154782
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                * Останній код: 154782. Надішліть боту повідомлення у форматі: номер пробіл код
+              <p className="text-sm text-gray-600 mb-2">
+                2. Натисніть кнопку "📱 Поділитися номером телефону"
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                ✅ Автоматична верифікація - не потрібно вводити коди вручну!
               </p>
             </div>
             <Button 
