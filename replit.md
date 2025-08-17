@@ -27,8 +27,15 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **Simplified UX**: no manual code typing needed, just one button click in Telegram
 - **Working bot token**: 8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c
 
+## Parallax Background System - COMPLETED
+- **Hero section parallax FIXED** - migrated from JavaScript to CSS parallax for better performance
+- **CSS parallax implementation** using `background-attachment: fixed` prevents server lag
+- **New hero background** - updated to cocktails image (IMG_6939) with parallax effect
+- **Performance optimization** - removed JavaScript scroll listeners that caused site slowdown
+- **Consistent parallax effects** - both hero and recommended products sections use same CSS approach
+- **No overlay effects** - clean background display without semi-transparent overlays per user preference
+
 ## UI Fixes - COMPLETED
-- **Parallax background FIXED** - was hidden due to z-index issue, now visible to all users
 - **Google OAuth callback URL FIXED** - now uses proper HTTPS URL for Replit domain
 - **Burger menu navigation** fully functional with wouter routing across all categories
 
