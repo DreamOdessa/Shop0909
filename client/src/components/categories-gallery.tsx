@@ -109,6 +109,7 @@ export function CategoriesGallery() {
                 style={{
                   '--item-pos': item.pos,
                   '--total-items': categoryItems.length,
+                  '--pos-ratio': 1.0 / (categoryItems.length - 1),
                   transform: `translateX(calc(var(--gallery-width) * ${1.0 / (categoryItems.length - 1)} * ${item.pos} - var(--gallery-width) * 0.5)) scale(${getScaleByPosition(item.pos, categoryItems.length)})`,
                   zIndex: getZIndexByPosition(item.pos, categoryItems.length),
                   backgroundImage: `url(${item.imageUrl})`,

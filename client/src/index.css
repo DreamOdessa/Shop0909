@@ -361,9 +361,9 @@
   justify-content: center;
   align-items: center;
   min-height: 650px;
-  perspective: 1200px; /* Добавляем перспективу для 3D эффекта */
   padding: 3rem 0;
   position: relative;
+  width: 100%;
 }
 
 .gallery-list {
@@ -371,8 +371,6 @@
   list-style-type: none;
   display: grid;
   position: relative;
-  transform-style: preserve-3d;
-  justify-self: center;
   margin: 0 auto;
 }
 
@@ -423,7 +421,7 @@
 .gallery-item:hover {
   box-shadow: 0 25px 60px rgba(0,0,0,0.7);
   z-index: 50 !important;
-  transform: translateX(calc(var(--gallery-width) * (1.0 / (var(--total-items) - 1)) * var(--item-pos) - var(--gallery-width) * 0.5)) translateY(-15px) translateZ(20px) scale(1.25) !important;
+  transform: translateX(calc(var(--gallery-width) * var(--pos-ratio) * var(--item-pos) - var(--gallery-width) * 0.5)) translateY(-15px) scale(1.25) !important;
 }
 
 /* Текст показывается только при наведении */
