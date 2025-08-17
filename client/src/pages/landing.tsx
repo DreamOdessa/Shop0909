@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { CategoriesGrid } from "@/components/categories-grid";
+import { CategoriesGallery } from "@/components/categories-gallery";
 import { FeaturedProducts } from "@/components/featured-products";
 import { Newsletter } from "@/components/newsletter";
 import { Footer } from "@/components/footer";
@@ -47,7 +48,7 @@ export default function Landing() {
       
       <HeroSection onShopNow={handleShopNow} />
       
-      <CategoriesGrid />
+      <CategoriesGallery />
       
       <div id="featured-products">
         <FeaturedProducts onOrderClick={handleOrderClick} />
