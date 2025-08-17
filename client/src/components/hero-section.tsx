@@ -12,8 +12,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [scrollY, setScrollY] = useState(0);
 
-  // Debug: Check if component renders
-  console.log('🎯 HeroSection is rendering for user');
+
 
 
 
@@ -41,14 +40,13 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
       {/* Background image with parallax effect extended to cover navbar area */}
       <div className="absolute inset-0 z-[1]" style={{ top: '-200px', height: 'calc(100% + 400px)' }}>
         <img 
-          src="/attached_assets/IMG_6939 (3)_1755061636856.PNG"
+          src={getCachedImageUrl("/attached_assets/IMG_6939 (3)_1755061636856.PNG")}
           alt="Cocktails background"
           className="w-full h-full object-cover will-change-transform"
           style={{
             transform: `translate3d(0, ${scrollY * 0.3}px, 0)`,
           }}
-          onLoad={() => console.log('✅ Background image loaded successfully')}
-          onError={() => console.log('❌ Background image failed to load')}
+
         />
         <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.5px]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-white/0 to-white/10"></div>

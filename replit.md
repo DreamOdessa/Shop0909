@@ -13,7 +13,7 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 ## Authentication System Overhaul
 - **Removed Replit Auth completely** and implemented custom authentication system
 - **Manual registration/login** with email or phone number support
-- **Google OAuth integration** using passport-google-oauth20
+- **Google OAuth integration** using passport-google-oauth20 - FIXED callback URL issue
 - **Telegram verification system** replacing SMS - users verify phone numbers through a Telegram bot
 - **Admin rights** restricted exclusively to denyakray@gmail.com email
 - **Database schema updated** with new user fields: telegramId, telegramUsername, verification codes
@@ -26,6 +26,11 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **API endpoints**: /api/telegram/check-phone and /api/telegram/verify-contact
 - **Simplified UX**: no manual code typing needed, just one button click in Telegram
 - **Working bot token**: 8118662515:AAHPtZjPM3kIiX7jdblLtMIgKfBfAPVmN8c
+
+## UI Fixes - COMPLETED
+- **Parallax background FIXED** - was hidden due to z-index issue, now visible to all users
+- **Google OAuth callback URL FIXED** - now uses proper HTTPS URL for Replit domain
+- **Burger menu navigation** fully functional with wouter routing across all categories
 
 # System Architecture
 
