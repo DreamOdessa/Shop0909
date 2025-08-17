@@ -200,6 +200,33 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async verifyUserWithTelegram(phone: string, telegramId: string, telegramUsername?: string): Promise<User | null> {
+    // Find user by phone
+    const user = await this.getUserByPhone(phone);
+    if (!user) {
+      return null;
+    }
+
+    // Update user with Telegram info and mark as verified
+    const [updatedUser] = await db
+      .update(users)
+      .set({ 
+        telegramId, 
+        telegramUsername,
+        isVerified: true,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, user.id))
+      .returning();
+
+    // Clean up any telegram verifications for this phone
+    await db
+      .delete(telegramVerifications)
+      .where(eq(telegramVerifications.phone, phone));
+
+    return updatedUser;
+  }
+
   // Category operations
   async getCategories(language?: string): Promise<(Category & { translations?: CategoryTranslation[] })[]> {
     const categoriesData = await db
