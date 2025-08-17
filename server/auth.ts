@@ -7,11 +7,11 @@ import connectPg from "connect-pg-simple";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User } from "@shared/schema";
+import { User as DbUser } from "@shared/schema";
 
 declare global {
   namespace Express {
-    interface User extends User {}
+    interface User extends DbUser {}
   }
 }
 
@@ -389,6 +389,21 @@ export function setupAuth(app: Express) {
       res.status(500).json({ success: false, message: "Помилка сервера" });
     }
   });
+
+  // Google OAuth routes
+  app.get('/api/auth/google', 
+    passport.authenticate('google', { 
+      scope: ['profile', 'email'] 
+    })
+  );
+
+  app.get('/api/auth/google/callback',
+    passport.authenticate('google', { failureRedirect: '/auth?error=google' }),
+    (req, res) => {
+      // Successful authentication, redirect to homepage
+      res.redirect('/');
+    }
+  );
 }
 
 export const isAuthenticated: RequestHandler = (req, res, next) => {
@@ -403,7 +418,7 @@ export const isAdminMiddleware: RequestHandler = (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
-  const user = req.user as User;
+  const user = req.user as DbUser;
   if (user.role === "admin") {
     return next();
   }
