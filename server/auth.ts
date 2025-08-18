@@ -116,11 +116,10 @@ export function setupAuth(app: Express) {
 
   // Google Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    const callbackURL = process.env.REPLIT_DEV_DOMAIN 
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`
-      : "http://localhost:5000/api/auth/google/callback";
+    // Use the current Replit domain dynamically
+    const callbackURL = `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`;
     
-
+    console.log('Google OAuth callback URL:', callbackURL);
     
     passport.use(new GoogleStrategy({
       clientID: process.env.GOOGLE_CLIENT_ID,
