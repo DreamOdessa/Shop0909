@@ -76,6 +76,7 @@ import {
   Upload
 } from "lucide-react";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import { SimpleFileUploader } from "@/components/SimpleFileUploader";
 
 interface ProductFormData {
   categoryId: string;
@@ -605,34 +606,17 @@ export default function Admin() {
                                 placeholder="Ссылка на основное фото"
                               />
                               <div className="text-center text-sm text-muted-foreground">або</div>
-                              <ObjectUploader
-                                maxNumberOfFiles={1}
-                                maxFileSize={5 * 1024 * 1024} // 5MB
-                                onGetUploadParameters={async () => {
-                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
-                                  const data = await response.json();
-                                  return { method: 'PUT' as const, url: data.uploadURL };
-                                }}
-                                onComplete={async (result) => {
-                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
-                                    // Convert Google Storage URL to public route
-                                    const uploadURL = result.successful[0].uploadURL;
-                                    const url = new URL(uploadURL);
-                                    const pathParts = url.pathname.split('/');
-                                    const filename = pathParts[pathParts.length - 1];
-                                    const publicUrl = `/public-objects/uploads/${filename}`;
-                                    
-                                    setProductForm(prev => ({ 
-                                      ...prev, 
-                                      imageUrl: publicUrl
-                                    }));
-                                  }
+                              <SimpleFileUploader
+                                onUploadComplete={(publicUrl) => {
+                                  setProductForm(prev => ({ 
+                                    ...prev, 
+                                    imageUrl: publicUrl
+                                  }));
                                 }}
                                 buttonClassName="w-full"
                               >
-                                <Upload className="h-4 w-4 mr-2" />
                                 Завантажити зображення
-                              </ObjectUploader>
+                              </SimpleFileUploader>
                             </div>
                           </div>
 
@@ -646,34 +630,17 @@ export default function Admin() {
                                 placeholder="Ссылка на фото применения"
                               />
                               <div className="text-center text-sm text-muted-foreground">або</div>
-                              <ObjectUploader
-                                maxNumberOfFiles={1}
-                                maxFileSize={5 * 1024 * 1024} // 5MB
-                                onGetUploadParameters={async () => {
-                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
-                                  const data = await response.json();
-                                  return { method: 'PUT' as const, url: data.uploadURL };
-                                }}
-                                onComplete={async (result) => {
-                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
-                                    // Convert Google Storage URL to public route
-                                    const uploadURL = result.successful[0].uploadURL;
-                                    const url = new URL(uploadURL);
-                                    const pathParts = url.pathname.split('/');
-                                    const filename = pathParts[pathParts.length - 1];
-                                    const publicUrl = `/public-objects/uploads/${filename}`;
-                                    
-                                    setProductForm(prev => ({ 
-                                      ...prev, 
-                                      imageUrl2: publicUrl
-                                    }));
-                                  }
+                              <SimpleFileUploader
+                                onUploadComplete={(publicUrl) => {
+                                  setProductForm(prev => ({ 
+                                    ...prev, 
+                                    imageUrl2: publicUrl
+                                  }));
                                 }}
                                 buttonClassName="w-full"
                               >
-                                <Upload className="h-4 w-4 mr-2" />
                                 Завантажити фото применення
-                              </ObjectUploader>
+                              </SimpleFileUploader>
                             </div>
                           </div>
 
@@ -908,34 +875,17 @@ export default function Admin() {
                                 placeholder={t('image_url')}
                               />
                               <div className="text-center text-sm text-muted-foreground">або</div>
-                              <ObjectUploader
-                                maxNumberOfFiles={1}
-                                maxFileSize={5 * 1024 * 1024} // 5MB
-                                onGetUploadParameters={async () => {
-                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
-                                  const data = await response.json();
-                                  return { method: 'PUT' as const, url: data.uploadURL };
-                                }}
-                                onComplete={(result) => {
-                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
-                                    // Convert Google Storage URL to public route
-                                    const uploadURL = result.successful[0].uploadURL;
-                                    const url = new URL(uploadURL);
-                                    const pathParts = url.pathname.split('/');
-                                    const filename = pathParts[pathParts.length - 1];
-                                    const publicUrl = `/public-objects/uploads/${filename}`;
-                                    
-                                    setCategoryForm(prev => ({ 
-                                      ...prev, 
-                                      imageUrl: publicUrl
-                                    }));
-                                  }
+                              <SimpleFileUploader
+                                onUploadComplete={(publicUrl) => {
+                                  setCategoryForm(prev => ({ 
+                                    ...prev, 
+                                    imageUrl: publicUrl
+                                  }));
                                 }}
                                 buttonClassName="w-full"
                               >
-                                <Upload className="h-4 w-4 mr-2" />
                                 Завантажити зображення
-                              </ObjectUploader>
+                              </SimpleFileUploader>
                             </div>
                           </div>
                           <div>
