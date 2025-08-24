@@ -123,14 +123,20 @@ export default function Category() {
       />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Button
-          variant="ghost"
+        {/* Vertical Back Button */}
+        <button
           onClick={() => navigate('/')}
-          className="mb-8 flex items-center gap-2"
+          className="fixed left-0 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 backdrop-blur-sm transition-all duration-300 z-50 h-20 w-12 flex items-center justify-center rounded-r-2xl group"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Home
-        </Button>
+          <svg 
+            className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" 
+            fill="none" 
+            stroke="currentColor" 
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
 
         {/* Category Header */}
         <div className="text-center mb-12">
