@@ -116,14 +116,19 @@ export function setupAuth(app: Express) {
 
   // Google Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    // Try multiple possible callback URLs to handle domain changes
+    // Handle both development and deployment domains
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    const deploymentDomain = `${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.app`; // .repl.app for deployments
+    
+    const callbackURL = isDevelopment 
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`
+      : `https://${deploymentDomain}/api/auth/google/callback`;
+    
     const possibleCallbacks = [
       `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`,
       `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/api/auth/google/callback`,
-      "https://41c7b1dd-be4c-43f4-b98b-19b84b25c30f-00-26ddhpyf15klt.kirk.replit.dev/api/auth/google/callback"
+      `https://${deploymentDomain}/api/auth/google/callback`
     ];
-    
-    const callbackURL = possibleCallbacks[0]; // Use the first one as primary
     console.log('Google OAuth callback URL:', callbackURL);
     console.log('Alternative URLs to add to Google Console:', possibleCallbacks);
     
