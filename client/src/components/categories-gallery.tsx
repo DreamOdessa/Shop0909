@@ -26,16 +26,23 @@ export default function CategoriesGallery() {
   // Add wheel scroll support for desktop
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (scrollContainerRef.current) {
+      if (scrollContainerRef.current && scrollContainerRef.current.contains(e.target as Node)) {
         e.preventDefault();
-        scrollContainerRef.current.scrollLeft += e.deltaY;
+        const scrollAmount = e.deltaY * 2; // Increase sensitivity
+        scrollContainerRef.current.scrollLeft += scrollAmount;
       }
     };
 
     const container = scrollContainerRef.current;
     if (container) {
+      // Add event listener to the container itself and its parent
       container.addEventListener('wheel', handleWheel, { passive: false });
-      return () => container.removeEventListener('wheel', handleWheel);
+      container.parentElement?.addEventListener('wheel', handleWheel, { passive: false });
+      
+      return () => {
+        container.removeEventListener('wheel', handleWheel);
+        container.parentElement?.removeEventListener('wheel', handleWheel);
+      };
     }
   }, []);
 
@@ -63,6 +70,9 @@ export default function CategoriesGallery() {
     .filter(cat => cat.translations.length > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
+  // Duplicate categories for infinite scroll effect
+  const duplicatedCategories = [...activeCategories, ...activeCategories];
+
   return (
     <section className="py-16 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4">
@@ -79,15 +89,62 @@ export default function CategoriesGallery() {
         </div>
 
         <div className="relative">
+          {/* Animated version for desktop */}
+          <div className="hidden md:block">
+            <div className="categories-carousel flex gap-8">
+              {duplicatedCategories.map((category, index) => {
+                const translation = category.translations.find(t => t.language === language) || 
+                                  category.translations.find(t => t.name) || 
+                                  category.translations[0];
+                
+                return (
+                  <div 
+                    key={`${category.id}-${index}`}
+                    className="group relative flex-shrink-0 w-80 h-96 overflow-hidden rounded-2xl bg-white shadow-xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
+                    style={{
+                      backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    }}
+                  >
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    
+                    {/* Content container that moves as one unit */}
+                    <div className="absolute bottom-6 left-6 right-6 transform transition-all duration-500 ease-out group-hover:-translate-y-12">
+                      {/* Title - always visible */}
+                      <h3 className="text-2xl font-bold text-white mb-4">
+                        {translation?.name || "Unnamed Category"}
+                      </h3>
+                      
+                      {/* Description and button - hidden by default, appear on hover */}
+                      <div className="opacity-0 max-h-0 overflow-hidden group-hover:opacity-100 group-hover:max-h-40 transition-all duration-500 ease-out">
+                        {translation?.description && (
+                          <p className="text-white/90 text-sm mb-4 leading-relaxed">
+                            {translation.description}
+                          </p>
+                        )}
+                        <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                          Переглянути
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Scrollable version for mobile/tablet */}
           <div 
             ref={scrollContainerRef}
-            className="flex gap-8 overflow-x-auto scrollbar-hide pb-4"
+            className="md:hidden flex gap-8 overflow-x-auto scrollbar-hide pb-4"
             style={{
               scrollBehavior: 'smooth',
               WebkitOverflowScrolling: 'touch'
             }}
           >
-            {activeCategories.map((category, index) => {
+            {activeCategories.map((category) => {
               const translation = category.translations.find(t => t.language === language) || 
                                 category.translations.find(t => t.name) || 
                                 category.translations[0];
