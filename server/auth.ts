@@ -316,6 +316,9 @@ export function setupAuth(app: Express) {
 
   // Google OAuth routes
   app.get('/api/auth/google', (req, res, next) => {
+    console.log('=== GOOGLE OAUTH REQUEST RECEIVED ===');
+    console.log('Headers:', req.headers);
+    console.log('User Agent:', req.get('User-Agent'));
     console.log('Starting Google OAuth flow...');
     passport.authenticate('google')(req, res, next);
   });
