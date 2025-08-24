@@ -72,9 +72,21 @@ export function ObjectUploader({
         shouldUseMultipart: false,
         getUploadParameters: onGetUploadParameters,
       })
+      .on("upload-success", (file, response) => {
+        console.log('Upload success:', file, response);
+      })
       .on("complete", (result) => {
-        setShowModal(false);
-        onComplete?.(result);
+        console.log('Upload complete:', result);
+        // Закрываем модальное окно только после успешной загрузки
+        if (result.successful && result.successful.length > 0) {
+          setTimeout(() => {
+            setShowModal(false);
+            onComplete?.(result);
+          }, 500); // Небольшая задержка для лучшего UX
+        }
+      })
+      .on("upload-error", (file, error) => {
+        console.error('Upload error:', file, error);
       })
   );
 
@@ -87,8 +99,13 @@ export function ObjectUploader({
       <DashboardModal
         uppy={uppy}
         open={showModal}
-        onRequestClose={() => setShowModal(false)}
+        onRequestClose={() => {
+          console.log('Modal close requested');
+          setShowModal(false);
+        }}
         proudlyDisplayPoweredByUppy={false}
+        closeModalOnClickOutside={false}
+        disablePageScrollWhenModalOpen={true}
       />
     </div>
   );
