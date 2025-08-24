@@ -28,8 +28,38 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
     checkMobile();
     window.addEventListener('resize', checkMobile);
     
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    // Simple mobile parallax with scroll
+    let ticking = false;
+    const updateParallax = () => {
+      if (window.innerWidth <= 768) {
+        const scrolled = window.pageYOffset;
+        const parallaxElement = document.querySelector('.hero-parallax-bg::before') as HTMLElement;
+        const section = document.querySelector('.hero-parallax-bg') as HTMLElement;
+        
+        if (section) {
+          const speed = scrolled * 0.3;
+          section.style.setProperty('--parallax-offset', `${speed}px`);
+        }
+      }
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking && window.innerWidth <= 768) {
+        requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    };
+
+    if (isMobile) {
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    }
+    
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [isMobile]);
 
   return (
     <section className="hero-parallax-bg relative flex items-center justify-center overflow-hidden" style={{ minHeight: isMobile ? '70vh' : '85vh' }}>
