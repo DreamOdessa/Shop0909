@@ -869,18 +869,21 @@ export default function Admin() {
                             <Label>{t('image')}</Label>
                             <div className="space-y-2">
                               <Input
-                                type="url"
+                                type="text"
                                 value={categoryForm.imageUrl}
                                 onChange={(e) => setCategoryForm(prev => ({ ...prev, imageUrl: e.target.value }))}
                                 placeholder={t('image_url')}
+                                required
                               />
                               <div className="text-center text-sm text-muted-foreground">або</div>
                               <SimpleFileUploader
                                 onUploadComplete={(publicUrl) => {
+                                  console.log('Setting category imageUrl to:', publicUrl);
                                   setCategoryForm(prev => ({ 
                                     ...prev, 
                                     imageUrl: publicUrl
                                   }));
+                                  console.log('Category form updated');
                                 }}
                                 buttonClassName="w-full"
                               >

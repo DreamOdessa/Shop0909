@@ -54,16 +54,23 @@ export function SimpleFileUploader({ onUploadComplete, buttonClassName, children
         const filename = pathParts[pathParts.length - 1];
         const publicUrl = `/public-objects/uploads/${filename}`;
         
+        console.log('Upload successful! Public URL:', publicUrl);
+        console.log('Calling onUploadComplete with:', publicUrl);
+        
         setUploadProgress(100);
+        
+        // Вызываем callback сразу
+        onUploadComplete(publicUrl);
+        console.log('onUploadComplete called');
+        
         setTimeout(() => {
-          onUploadComplete(publicUrl);
           setUploading(false);
           setUploadProgress(0);
           // Очищаем input
           if (fileInputRef.current) {
             fileInputRef.current.value = '';
           }
-        }, 500);
+        }, 1000);
       } else {
         throw new Error('Ошибка загрузки файла');
       }
