@@ -10,6 +10,7 @@ interface HeroSectionProps {
 export function HeroSection({ onShopNow }: HeroSectionProps) {
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
 
 
@@ -19,10 +20,19 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
 
   useEffect(() => {
     setIsVisible(true);
+    
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   return (
-    <section className="hero-parallax-bg relative flex items-center justify-center overflow-hidden" style={{ minHeight: '85vh' }}>
+    <section className="hero-parallax-bg relative flex items-center justify-center overflow-hidden" style={{ minHeight: isMobile ? '70vh' : '85vh' }}>
 
       {/* Additional decorative elements */}
       <div className="absolute inset-0 overflow-hidden z-[15]">
@@ -37,23 +47,23 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
             <img 
               src={getCachedImageUrl("/attached_assets/лого_1755062314440.png")}
               alt="Dream Logo" 
-              className="h-32 md:h-40 lg:h-48 w-auto mx-auto drop-shadow-xl"
+              className="h-20 sm:h-24 md:h-32 lg:h-40 xl:h-48 w-auto mx-auto drop-shadow-xl"
             />
           </div>
 
           {/* Main heading */}
           <div className={`mb-6 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '0.2s' }}>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-primary mb-4 drop-shadow-lg">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-black tracking-tight text-primary mb-4 drop-shadow-lg">
               натуральные
             </h1>
-            <h2 className="text-4xl md:text-6xl lg:text-7xl font-light text-secondary drop-shadow-md">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl xl:text-7xl font-light text-secondary drop-shadow-md">
               Декоративные чипсы
             </h2>
           </div>
 
           {/* Subtitle */}
           <div className={`mb-12 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '0.4s' }}>
-            <p className="text-xl md:text-2xl text-gray-800 max-w-3xl mx-auto font-light leading-relaxed drop-shadow-sm bg-white/20 backdrop-blur-sm px-8 py-4 rounded-2xl">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 max-w-3xl mx-auto font-light leading-relaxed drop-shadow-sm bg-white/20 backdrop-blur-sm px-4 sm:px-6 md:px-8 py-3 md:py-4 rounded-2xl">
               Бренд натуральних декоративних елементів для коктейлів та страв, 
               натхненний сучасною культурою
             </p>
@@ -63,7 +73,7 @@ export function HeroSection({ onShopNow }: HeroSectionProps) {
           <div className={`${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '0.6s' }}>
             <Button
               onClick={onShopNow}
-              className="btn-modern bg-primary hover:bg-primary/90 text-white px-12 py-4 text-lg rounded-full font-medium"
+              className="btn-modern bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 md:px-12 py-3 md:py-4 text-base md:text-lg rounded-full font-medium"
             >
               перейти к товарам
             </Button>

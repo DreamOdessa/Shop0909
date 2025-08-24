@@ -375,6 +375,23 @@
   background-attachment: fixed;
 }
 
+/* Mobile-first responsive background */
+@media (max-width: 768px) {
+  .hero-parallax-bg {
+    background-attachment: scroll;
+    background-size: cover;
+    min-height: 70vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-parallax-bg {
+    background-size: cover;
+    background-position: center center;
+    min-height: 60vh;
+  }
+}
+
 /* Categories Carousel Animation */
 @keyframes infinite-scroll {
   0% {
