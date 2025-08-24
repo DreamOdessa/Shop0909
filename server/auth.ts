@@ -124,7 +124,8 @@ export function setupAuth(app: Express) {
     passport.use(new GoogleStrategy({
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: callbackURL
+      callbackURL: callbackURL,
+      scope: ['profile', 'email']
     }, async (accessToken, refreshToken, profile, done) => {
       try {
         let user = await storage.getUserByGoogleId(profile.id);
@@ -308,13 +309,13 @@ export function setupAuth(app: Express) {
   });
 
   // Google OAuth routes
-  app.get('/api/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+  app.get('/api/auth/google', passport.authenticate('google'));
   
   app.get('/api/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
-    (req, res) => {
-      res.redirect('/');
-    }
+    passport.authenticate('google', { 
+      failureRedirect: '/auth?error=google_auth_failed',
+      successRedirect: '/'
+    })
   );
 
   app.post('/api/auth/logout', (req, res) => {
