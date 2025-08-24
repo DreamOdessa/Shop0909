@@ -62,6 +62,7 @@ export interface IStorage {
   getProductBySlug(slug: string, language?: string): Promise<(Product & { translations?: ProductTranslation[]; category?: Category }) | undefined>;
   createProduct(product: InsertProduct, translations: InsertProductTranslation[]): Promise<Product>;
   updateProduct(id: string, product: Partial<InsertProduct>, translations: InsertProductTranslation[]): Promise<Product>;
+  updateProductFeatured(id: string, isFeatured: boolean): Promise<void>;
   deleteProduct(id: string): Promise<void>;
 
   // Like operations
@@ -427,6 +428,13 @@ export class DatabaseStorage implements IStorage {
     }
 
     return updatedProduct;
+  }
+
+  async updateProductFeatured(id: string, isFeatured: boolean): Promise<void> {
+    await db
+      .update(products)
+      .set({ isFeatured, updatedAt: new Date() })
+      .where(eq(products.id, id));
   }
 
   async deleteProduct(id: string): Promise<void> {

@@ -513,6 +513,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/admin/products/:id/featured', isAdminMiddleware, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { isFeatured } = req.body;
+      
+      await storage.updateProductFeatured(id, isFeatured);
+      res.json({ message: "Product featured status updated successfully" });
+    } catch (error) {
+      console.error("Error updating featured status:", error);
+      res.status(500).json({ message: "Failed to update featured status" });
+    }
+  });
+
   // Additional Telegram verification endpoints for contact sharing
   app.get('/api/telegram/check-phone/:phone', async (req, res) => {
     try {

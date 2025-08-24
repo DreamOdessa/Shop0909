@@ -73,7 +73,8 @@ import {
   Edit,
   Trash2,
   Globe,
-  Upload
+  Upload,
+  Heart
 } from "lucide-react";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { SimpleFileUploader } from "@/components/SimpleFileUploader";
@@ -277,6 +278,16 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
       toast({ title: "Success", description: "Order status updated successfully" });
+    },
+    onError: handleMutationError,
+  });
+
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ id, isFeatured }: { id: string; isFeatured: boolean }) => {
+      return await apiRequest("PUT", `/api/admin/products/${id}/featured`, { isFeatured });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
     },
     onError: handleMutationError,
   });
@@ -777,6 +788,7 @@ export default function Admin() {
                         <TableHead>Category</TableHead>
                         <TableHead>Price</TableHead>
                         <TableHead>Status</TableHead>
+                        <TableHead>Рекомендуемый</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -805,6 +817,26 @@ export default function Admin() {
                               <Badge variant={product.isActive ? "default" : "secondary"}>
                                 {product.isActive ? t('active') : t('inactive')}
                               </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => toggleFeaturedMutation.mutate({ 
+                                  id: product.id, 
+                                  isFeatured: !product.isFeatured 
+                                })}
+                                className="p-1"
+                                disabled={toggleFeaturedMutation.isPending}
+                              >
+                                <Heart 
+                                  className={`h-5 w-5 ${
+                                    product.isFeatured 
+                                      ? 'fill-red-500 text-red-500' 
+                                      : 'text-gray-400 hover:text-red-400'
+                                  }`}
+                                />
+                              </Button>
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center space-x-2">

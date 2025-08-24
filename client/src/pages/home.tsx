@@ -79,7 +79,8 @@ export default function Home() {
         
         <div id="featured-products" className="relative z-10">
           <ProductsGallery 
-            title="наші вкуси"
+            title="рекомендуємо"
+            featured={true}
             onOrderClick={handleOrderClick}
           />
         </div>

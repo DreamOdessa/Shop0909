@@ -17,11 +17,12 @@ interface Product {
 
 interface ProductsGalleryProps {
   categoryId?: string;
+  featured?: boolean;
   title: string;
   onOrderClick: (productId: string, availablePackages?: string[]) => void;
 }
 
-export function ProductsGallery({ categoryId, title, onOrderClick }: ProductsGalleryProps) {
+export function ProductsGallery({ categoryId, featured, title, onOrderClick }: ProductsGalleryProps) {
   const { language } = useLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -29,7 +30,7 @@ export function ProductsGallery({ categoryId, title, onOrderClick }: ProductsGal
   const [isVisible, setIsVisible] = useState(false);
 
   const { data: productsData, isLoading } = useQuery({
-    queryKey: ["/api/products", { categoryId }],
+    queryKey: ["/api/products", { categoryId, featured }],
   });
 
   const products = (productsData as any)?.products || [];
