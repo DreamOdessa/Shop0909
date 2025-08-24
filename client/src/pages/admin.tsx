@@ -80,7 +80,9 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 interface ProductFormData {
   categoryId: string;
   price: string;
+  basePriceFor: string;
   imageUrl: string;
+  imageUrl2: string;
   isActive: boolean;
   isFeatured: boolean;
   sortOrder: number;
@@ -126,7 +128,9 @@ export default function Admin() {
   const [productForm, setProductForm] = useState<ProductFormData>({
     categoryId: "",
     price: "",
+    basePriceFor: "100g",
     imageUrl: "",
+    imageUrl2: "",
     isActive: true,
     isFeatured: false,
     sortOrder: 0,
@@ -536,6 +540,9 @@ export default function Admin() {
                         <DialogTitle>
                           {editingProduct ? `{t('edit')} {t('products')}` : `{t('add_product')}`}
                         </DialogTitle>
+                        <DialogDescription>
+                          {editingProduct ? 'Update product information and translations' : 'Create a new product with translations'}
+                        </DialogDescription>
                       </DialogHeader>
                       <form onSubmit={handleSubmitProduct} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -884,6 +891,9 @@ export default function Admin() {
                         <DialogTitle>
                           {editingCategory ? 'Edit Category' : 'Add New Category'}
                         </DialogTitle>
+                        <DialogDescription>
+                          {editingCategory ? 'Update category information and translations' : 'Create a new category with translations'}
+                        </DialogDescription>
                       </DialogHeader>
                       <form onSubmit={handleSubmitCategory} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
