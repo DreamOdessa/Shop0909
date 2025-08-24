@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
 import { Loader2 } from "lucide-react";
 import { useRef, useEffect } from "react";
+import { useLocation } from "wouter";
 
 interface Category {
   id: string;
@@ -18,12 +19,13 @@ interface Category {
 export default function CategoriesGallery() {
   const { language, t } = useLanguage();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [, navigate] = useLocation();
 
   const { data: categories, isLoading } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
   });
 
-  // Add wheel scroll support for all devices
+  // Add wheel scroll and touch support for all devices
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
       if (scrollContainerRef.current) {
@@ -33,12 +35,77 @@ export default function CategoriesGallery() {
       }
     };
 
+    // Touch scroll support
+    let isDown = false;
+    let startX: number;
+    let scrollLeft: number;
+
+    const handleMouseDown = (e: MouseEvent) => {
+      isDown = true;
+      startX = e.pageX - (scrollContainerRef.current?.offsetLeft || 0);
+      scrollLeft = scrollContainerRef.current?.scrollLeft || 0;
+    };
+
+    const handleMouseLeave = () => {
+      isDown = false;
+    };
+
+    const handleMouseUp = () => {
+      isDown = false;
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - (scrollContainerRef.current?.offsetLeft || 0);
+      const walk = (x - startX) * 2;
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollLeft = scrollLeft - walk;
+      }
+    };
+
+    // Touch events
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.touches[0].pageX - (scrollContainerRef.current?.offsetLeft || 0);
+      scrollLeft = scrollContainerRef.current?.scrollLeft || 0;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const x = e.touches[0].pageX - (scrollContainerRef.current?.offsetLeft || 0);
+      const walk = (x - startX) * 2;
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollLeft = scrollLeft - walk;
+      }
+    };
+
     const container = scrollContainerRef.current;
     if (container) {
+      // Mouse events
       container.addEventListener('wheel', handleWheel, { passive: false });
-      return () => container.removeEventListener('wheel', handleWheel);
+      container.addEventListener('mousedown', handleMouseDown);
+      container.addEventListener('mouseleave', handleMouseLeave);
+      container.addEventListener('mouseup', handleMouseUp);
+      container.addEventListener('mousemove', handleMouseMove);
+      
+      // Touch events
+      container.addEventListener('touchstart', handleTouchStart, { passive: true });
+      container.addEventListener('touchmove', handleTouchMove, { passive: true });
+      
+      return () => {
+        container.removeEventListener('wheel', handleWheel);
+        container.removeEventListener('mousedown', handleMouseDown);
+        container.removeEventListener('mouseleave', handleMouseLeave);
+        container.removeEventListener('mouseup', handleMouseUp);
+        container.removeEventListener('mousemove', handleMouseMove);
+        container.removeEventListener('touchstart', handleTouchStart);
+        container.removeEventListener('touchmove', handleTouchMove);
+      };
     }
   }, []);
+
+  const handleCategoryClick = (slug: string) => {
+    navigate(`/category/${slug}`);
+  };
 
   if (isLoading || !categories) {
     return (
@@ -106,6 +173,7 @@ export default function CategoriesGallery() {
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
+                  onClick={() => handleCategoryClick(category.slug)}
                 >
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -124,7 +192,13 @@ export default function CategoriesGallery() {
                           {translation.description}
                         </p>
                       )}
-                      <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                      <button 
+                        className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCategoryClick(category.slug);
+                        }}
+                      >
                         Переглянути
                       </button>
                     </div>
