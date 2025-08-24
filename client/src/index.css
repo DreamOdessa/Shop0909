@@ -410,6 +410,37 @@
   }
 }
 
+/* Featured products parallax background */
+.featured-parallax-bg {
+  background-attachment: fixed !important;
+}
+
+/* Mobile parallax for featured section */
+@media (max-width: 768px) {
+  .featured-parallax-bg {
+    background-attachment: scroll !important;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .featured-parallax-bg::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 0;
+    width: 100%;
+    height: 120%;
+    background-image: url('/attached_assets/image_1756047995598.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    will-change: transform;
+    z-index: -1;
+    transform: translateY(var(--featured-parallax-offset, 0px)) scale(1.05);
+    transition: transform 0.1s ease-out;
+  }
+}
+
 /* Categories Carousel Animation */
 @keyframes infinite-scroll {
   0% {

@@ -12,14 +12,45 @@ interface FeaturedProductsProps {
 export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {
   const { language, t } = useLanguage();
   const [scrollY, setScrollY] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    // Enhanced parallax with mobile support
+    let ticking = false;
+    const updateParallax = () => {
+      const currentScrollY = window.scrollY;
+      setScrollY(currentScrollY);
+      
+      // Mobile parallax for featured section
+      if (window.innerWidth <= 768) {
+        const featuredSection = document.querySelector('.featured-parallax-bg') as HTMLElement;
+        if (featuredSection) {
+          const speed = currentScrollY * 0.3;
+          featuredSection.style.setProperty('--featured-parallax-offset', `${speed}px`);
+        }
+      }
+      ticking = false;
+    };
+
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      if (!ticking) {
+        requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkMobile);
+    };
   }, []);
 
   const { data: productsData, isLoading } = useQuery({
@@ -71,7 +102,7 @@ export function FeaturedProducts({ onOrderClick }: FeaturedProductsProps) {
 
   return (
     <section 
-      className="py-16 bg-gray-50 relative overflow-hidden"
+      className="py-16 bg-gray-50 relative overflow-hidden featured-parallax-bg"
       style={{
         backgroundImage: `url(${backgroundImage})`,
         backgroundSize: 'cover',
