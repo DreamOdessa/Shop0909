@@ -299,11 +299,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/objects/upload", async (req, res) => {
     const objectStorageService = new ObjectStorageService();
     try {
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      const uploadURL = await objectStorageService.getPublicObjectUploadURL();
       res.json({ uploadURL });
     } catch (error) {
       console.error("Error getting upload URL:", error);
       res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  // Convert private storage URLs to public URLs
+  app.post("/api/objects/convert-to-public", async (req, res) => {
+    try {
+      const { privateUrl } = req.body;
+      if (!privateUrl || !privateUrl.includes("storage.googleapis.com")) {
+        return res.status(400).json({ error: "Invalid URL" });
+      }
+
+      // Extract the filename from private URL
+      const url = new URL(privateUrl);
+      const pathParts = url.pathname.split('/');
+      const filename = pathParts[pathParts.length - 1];
+      
+      // Create public URL using the current domain
+      const publicUrl = `/public-objects/uploads/${filename}`;
+      
+      res.json({ publicUrl });
+    } catch (error) {
+      console.error("Error converting URL:", error);
+      res.status(500).json({ error: "Failed to convert URL" });
     }
   });
 

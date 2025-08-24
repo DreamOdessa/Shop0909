@@ -165,9 +165,16 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
-          src={isHovered && product.imageUrl2 ? product.imageUrl2 : (product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300")}
+          src={isHovered && product.imageUrl2 ? product.imageUrl2 : (product.imageUrl || "/api/placeholder/400/300")}
           alt={translation?.name || "Product"}
           className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
+          onError={(e) => {
+            console.error("Image loading error:", e);
+            const target = e.target as HTMLImageElement;
+            if (target.src !== "/api/placeholder/400/300") {
+              target.src = "/api/placeholder/400/300";
+            }
+          }}
         />
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>

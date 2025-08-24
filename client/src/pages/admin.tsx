@@ -606,11 +606,18 @@ export default function Admin() {
                                   const data = await response.json();
                                   return { method: 'PUT' as const, url: data.uploadURL };
                                 }}
-                                onComplete={(result) => {
+                                onComplete={async (result) => {
                                   if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    // Convert private URL to public URL
+                                    const uploadURL = result.successful[0].uploadURL;
+                                    const url = new URL(uploadURL);
+                                    const pathParts = url.pathname.split('/');
+                                    const filename = pathParts[pathParts.length - 1];
+                                    const publicUrl = `/public-objects/uploads/${filename}`;
+                                    
                                     setProductForm(prev => ({ 
                                       ...prev, 
-                                      imageUrl: result.successful[0].uploadURL || ""
+                                      imageUrl: publicUrl
                                     }));
                                   }
                                 }}
@@ -640,11 +647,18 @@ export default function Admin() {
                                   const data = await response.json();
                                   return { method: 'PUT' as const, url: data.uploadURL };
                                 }}
-                                onComplete={(result) => {
+                                onComplete={async (result) => {
                                   if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    // Convert private URL to public URL
+                                    const uploadURL = result.successful[0].uploadURL;
+                                    const url = new URL(uploadURL);
+                                    const pathParts = url.pathname.split('/');
+                                    const filename = pathParts[pathParts.length - 1];
+                                    const publicUrl = `/public-objects/uploads/${filename}`;
+                                    
                                     setProductForm(prev => ({ 
                                       ...prev, 
-                                      imageUrl2: result.successful[0].uploadURL || ""
+                                      imageUrl2: publicUrl
                                     }));
                                   }
                                 }}
