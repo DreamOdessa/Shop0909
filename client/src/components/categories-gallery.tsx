@@ -23,26 +23,21 @@ export default function CategoriesGallery() {
     queryKey: ['/api/categories'],
   });
 
-  // Add wheel scroll support for desktop
+  // Add wheel scroll support for mobile only
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (scrollContainerRef.current && scrollContainerRef.current.contains(e.target as Node)) {
+      // Only apply on mobile viewport
+      if (window.innerWidth < 768 && scrollContainerRef.current) {
         e.preventDefault();
-        const scrollAmount = e.deltaY * 2; // Increase sensitivity
+        const scrollAmount = e.deltaY * 2;
         scrollContainerRef.current.scrollLeft += scrollAmount;
       }
     };
 
     const container = scrollContainerRef.current;
     if (container) {
-      // Add event listener to the container itself and its parent
       container.addEventListener('wheel', handleWheel, { passive: false });
-      container.parentElement?.addEventListener('wheel', handleWheel, { passive: false });
-      
-      return () => {
-        container.removeEventListener('wheel', handleWheel);
-        container.parentElement?.removeEventListener('wheel', handleWheel);
-      };
+      return () => container.removeEventListener('wheel', handleWheel);
     }
   }, []);
 
