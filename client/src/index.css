@@ -375,20 +375,21 @@
   background-attachment: fixed;
 }
 
-/* Mobile-first responsive background */
+/* Mobile parallax fix - use transform instead of background-attachment */
 @media (max-width: 768px) {
   .hero-parallax-bg {
     background-attachment: scroll;
-    background-size: cover;
-    min-height: 70vh;
+    background-size: 120% auto; /* Slightly larger for parallax effect */
+    background-position: center top;
+    transform-style: preserve-3d;
+    perspective: 1px;
   }
 }
 
 @media (max-width: 480px) {
   .hero-parallax-bg {
-    background-size: cover;
-    background-position: center center;
-    min-height: 60vh;
+    background-size: 130% auto;
+    background-position: center top;
   }
 }
 
