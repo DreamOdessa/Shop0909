@@ -301,10 +301,14 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  emailOrPhone: z.string().min(1, "Введіть email або номер телефону"),
+  email: z.string().email("Введіть правильний email").optional().or(z.literal("")),
+  phone: z.string().min(1, "Введіть номер телефону").optional().or(z.literal("")),
   password: z.string().min(6, "Пароль повинен містити мінімум 6 символів"),
   firstName: z.string().min(1, "Введіть ім'я"),
   lastName: z.string().min(1, "Введіть прізвище"),
+}).refine((data) => data.email || data.phone, {
+  message: "Введіть email або номер телефону",
+  path: ["email"], // This will show the error on the email field
 });
 
 export const verifyCodeSchema = z.object({

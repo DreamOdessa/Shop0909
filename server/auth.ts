@@ -178,10 +178,14 @@ export function setupAuth(app: Express) {
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
     try {
-      const { emailOrPhone, password, firstName, lastName } = req.body;
+      const { email, phone, password, firstName, lastName } = req.body;
+      
+      // Determine which contact method is provided
+      const contactMethod = email || phone;
+      const isEmailProvided = !!email;
       
       // Check if user already exists
-      const existingUser = await storage.getUserByEmailOrPhone(emailOrPhone);
+      const existingUser = await storage.getUserByEmailOrPhone(contactMethod);
       if (existingUser) {
         return res.status(400).json({ message: "Користувач вже існує" });
       }
@@ -193,10 +197,10 @@ export function setupAuth(app: Express) {
       // Hash password
       const hashedPassword = await hashPassword(password);
       
-      // Determine role
-      const role = isAdmin(isEmail(emailOrPhone) ? emailOrPhone : undefined) ? "admin" : "user";
+      // Determine role (admin only for denyakray@gmail.com)
+      const role = isAdmin(isEmailProvided ? email : undefined) ? "admin" : "user";
 
-      // Create user
+      // Create user data
       const userData: any = {
         password: hashedPassword,
         firstName,
@@ -207,21 +211,22 @@ export function setupAuth(app: Express) {
         isVerified: false,
       };
 
-      if (isEmail(emailOrPhone)) {
-        userData.email = emailOrPhone;
+      // Set email or phone based on what was provided
+      if (isEmailProvided) {
+        userData.email = email;
       } else {
-        userData.phone = emailOrPhone;
+        userData.phone = phone;
       }
 
       const user = await storage.createUser(userData);
       
       // Send verification code
-      await sendTelegramVerification(emailOrPhone, verificationCode);
+      await sendTelegramVerification(contactMethod, verificationCode);
 
       res.status(201).json({ 
         message: "Код підтвердження надіслано", 
         userId: user.id,
-        type: isEmail(emailOrPhone) ? 'email' : 'phone'
+        type: isEmailProvided ? 'email' : 'phone'
       });
     } catch (error) {
       console.error("Registration error:", error);

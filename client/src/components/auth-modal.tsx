@@ -41,7 +41,8 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const registerForm = useForm<RegisterData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      emailOrPhone: '',
+      email: '',
+      phone: '',
       password: '',
       firstName: '',
       lastName: '',
@@ -88,10 +89,10 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       setAuthMode('verify');
       
       // Start polling for verification if it's a phone number
-      const emailOrPhone = formData.emailOrPhone;
-      if (emailOrPhone.startsWith('+') || /^\d/.test(emailOrPhone)) {
-        setPollingPhone(emailOrPhone);
-        startVerificationPolling(emailOrPhone);
+      const phoneNumber = formData.phone;
+      if (phoneNumber && phoneNumber.startsWith('+380')) {
+        setPollingPhone(phoneNumber);
+        startVerificationPolling(phoneNumber);
       }
       
       toast({ 
@@ -394,14 +395,51 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
           <FormField
             control={registerForm.control}
-            name="emailOrPhone"
+            name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email або номер телефону</FormLabel>
+                <FormLabel>Email адреса</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="example@email.com або +380123456789"
+                    type="email"
+                    placeholder="example@email.com"
+                    disabled={registerMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={registerForm.control}
+            name="phone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Номер телефону</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="+380123456789"
+                    value={field.value || '+380'}
+                    onChange={(e) => {
+                      let value = e.target.value;
+                      // Ensure it always starts with +380
+                      if (!value.startsWith('+380')) {
+                        value = '+380' + value.replace(/^\+?380?/, '');
+                      }
+                      // Limit to numbers after +380 and max length
+                      const numberPart = value.slice(4).replace(/\D/g, '');
+                      if (numberPart.length <= 9) {
+                        field.onChange('+380' + numberPart);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (!field.value || field.value === '') {
+                        field.onChange('+380');
+                      }
+                    }}
                     disabled={registerMutation.isPending}
                   />
                 </FormControl>
