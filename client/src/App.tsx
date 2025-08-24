@@ -7,7 +7,7 @@ import { LanguageProvider } from "@/components/language-provider";
 import { AuthProvider } from "@/hooks/use-auth";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
-import ProductDetail from "@/pages/product-detail";
+
 import Category from "@/pages/category";
 import Admin from "@/pages/admin";
 import Profile from "@/pages/profile";
@@ -18,7 +18,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/category/:slug" component={Category} />
-      <Route path="/product/:slug" component={ProductDetail} />
+
       <Route path="/profile" component={Profile} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />

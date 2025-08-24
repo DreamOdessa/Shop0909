@@ -40,7 +40,7 @@ export default function Category() {
     enabled: !!category?.id,
   });
 
-  const handleOrderClick = (productId: string) => {
+  const handleOrderClick = (productId: string, availablePackages?: string[], quantity?: number) => {
     setSelectedProductId(productId);
     setOrderModalOpen(true);
   };

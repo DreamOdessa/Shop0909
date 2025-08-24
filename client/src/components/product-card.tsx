@@ -12,7 +12,7 @@ import { useLocation } from "wouter";
 
 interface ProductCardProps {
   product: any;
-  onOrderClick: (productId: string, availablePackages?: string[]) => void;
+  onOrderClick: (productId: string, availablePackages?: string[], quantity?: number) => void;
 }
 
 export function ProductCard({ product, onOrderClick }: ProductCardProps) {
@@ -116,8 +116,20 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
     likeMutation.mutate();
   };
 
-  const handleQuickView = () => {
-    navigate(`/product/${product.slug}`);
+  const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Требуется вход",
+        description: "Войдите в систему для совершения покупки",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+    // Прямая покупка с выбранными параметрами
+    onOrderClick(product.id, [selectedPackage], quantity);
   };
 
   const handleAddToCart = () => {
@@ -168,14 +180,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           src={isHovered && product.imageUrl2 ? product.imageUrl2 : (product.imageUrl || "/api/placeholder/400/300")}
           alt={translation?.name || "Product"}
           className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
-          onLoad={() => {
-            console.log("Image loaded:", {
-              isHovered,
-              hasImageUrl2: !!product.imageUrl2,
-              currentSrc: isHovered && product.imageUrl2 ? product.imageUrl2 : product.imageUrl,
-              productId: product.id
-            });
-          }}
+
         />
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -195,11 +200,11 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
         </Button>
 
         <button
-          onClick={handleQuickView}
+          onClick={handleBuyNow}
           className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center"
         >
           <span className="bg-white/95 text-primary px-6 py-3 rounded-full font-semibold backdrop-blur-sm">
-            {t('quick_view')}
+            Купить сейчас
           </span>
         </button>
 
@@ -289,11 +294,11 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           </Button>
           
           <Button
-            onClick={() => onOrderClick(product.id, product.availablePackages)}
+            onClick={handleBuyNow}
             variant="outline"
             className="w-full py-2 rounded-full font-medium border-2 border-secondary text-secondary hover:bg-secondary hover:text-white transition-colors text-sm"
           >
-            {t('order_now')}
+            Купить сейчас
           </Button>
         </div>
         
