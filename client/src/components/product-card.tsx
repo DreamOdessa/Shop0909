@@ -23,6 +23,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
   const [, navigate] = useLocation();
   const [selectedPackage, setSelectedPackage] = useState("50g");
   const [quantity, setQuantity] = useState(1);
+  const [isHovered, setIsHovered] = useState(false);
 
   const translation = product.translations?.find((t: any) => t.language === language) || 
                      product.translations?.[0];
@@ -140,29 +141,33 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
 
   const getPackagePrice = (packageSize: string): number => {
     const basePrice = parseFloat(product.price) || 0;
-    switch (packageSize) {
-      case "50g":
-        return basePrice;
-      case "100g":
-        return basePrice * 1.8;
-      case "500g":
-        return basePrice * 8;
-      case "1kg":
-        return basePrice * 15;
-      default:
-        return basePrice;
-    }
+    const basePriceFor = product.basePriceFor || "100g"; // Default to 100g if not specified
+    
+    // Convert both to grams for calculation
+    const getGrams = (size: string): number => {
+      if (size.includes("kg")) return parseFloat(size) * 1000;
+      return parseFloat(size);
+    };
+    
+    const baseGrams = getGrams(basePriceFor);
+    const targetGrams = getGrams(packageSize);
+    
+    return (basePrice * targetGrams) / baseGrams;
   };
 
   const currentPrice = getPackagePrice(selectedPackage);
 
   return (
-    <div className="card-hover bg-white rounded-3xl shadow-lg overflow-hidden group border border-gray-100">
+    <div 
+      className="card-hover bg-white rounded-3xl shadow-lg overflow-hidden group border border-gray-100"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
-          src={product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300"}
+          src={isHovered && product.imageUrl2 ? product.imageUrl2 : (product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300")}
           alt={translation?.name || "Product"}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
         />
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>

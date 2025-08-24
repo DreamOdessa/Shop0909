@@ -299,7 +299,9 @@ export default function Admin() {
     setProductForm({
       categoryId: "",
       price: "",
+      basePriceFor: "100g",
       imageUrl: "",
+      imageUrl2: "",
       isActive: true,
       isFeatured: false,
       sortOrder: 0,
@@ -332,7 +334,9 @@ export default function Admin() {
     setProductForm({
       categoryId: product.categoryId,
       price: product.price,
+      basePriceFor: product.basePriceFor || "100g",
       imageUrl: product.imageUrl || "",
+      imageUrl2: product.imageUrl2 || "",
       isActive: product.isActive,
       isFeatured: product.isFeatured,
       sortOrder: product.sortOrder,
@@ -566,14 +570,32 @@ export default function Admin() {
                               required
                             />
                           </div>
+
                           <div>
-                            <Label>{t('image')}</Label>
+                            <Label htmlFor="basePriceFor">Цена указана за</Label>
+                            <Select 
+                              value={productForm.basePriceFor || "100g"} 
+                              onValueChange={(value) => setProductForm(prev => ({ ...prev, basePriceFor: value }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Выберите фасовку" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="50g">50г</SelectItem>
+                                <SelectItem value="100g">100г</SelectItem>
+                                <SelectItem value="500g">500г</SelectItem>
+                                <SelectItem value="1kg">1кг</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>Основное фото</Label>
                             <div className="space-y-2">
                               <Input
                                 type="url"
                                 value={productForm.imageUrl}
                                 onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                                placeholder={t('image_url')}
+                                placeholder="Ссылка на основное фото"
                               />
                               <div className="text-center text-sm text-muted-foreground">або</div>
                               <ObjectUploader
@@ -599,6 +621,41 @@ export default function Admin() {
                               </ObjectUploader>
                             </div>
                           </div>
+
+                          <div>
+                            <Label>Фото при наведении (применение)</Label>
+                            <div className="space-y-2">
+                              <Input
+                                type="url"
+                                value={productForm.imageUrl2 || ""}
+                                onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl2: e.target.value }))}
+                                placeholder="Ссылка на фото применения"
+                              />
+                              <div className="text-center text-sm text-muted-foreground">або</div>
+                              <ObjectUploader
+                                maxNumberOfFiles={1}
+                                maxFileSize={5 * 1024 * 1024} // 5MB
+                                onGetUploadParameters={async () => {
+                                  const response = await fetch('/api/objects/upload', { method: 'POST' });
+                                  const data = await response.json();
+                                  return { method: 'PUT' as const, url: data.uploadURL };
+                                }}
+                                onComplete={(result) => {
+                                  if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    setProductForm(prev => ({ 
+                                      ...prev, 
+                                      imageUrl2: result.successful[0].uploadURL || ""
+                                    }));
+                                  }
+                                }}
+                                buttonClassName="w-full"
+                              >
+                                <Upload className="h-4 w-4 mr-2" />
+                                Завантажити фото применення
+                              </ObjectUploader>
+                            </div>
+                          </div>
+
                           <div>
                             <Label htmlFor="sortOrder">{t('sort_order')}</Label>
                             <Input

@@ -86,7 +86,9 @@ export const products = pgTable("products", {
   categoryId: uuid("category_id").references(() => categories.id).notNull(),
   slug: varchar("slug", { length: 255 }).unique().notNull(),
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  basePriceFor: varchar("base_price_for", { length: 20 }).default("100g"), // For which package size the price is set
   imageUrl: varchar("image_url"),
+  imageUrl2: varchar("image_url2"), // Second image for hover effect
   galleryImages: text("gallery_images").array(),
   availablePackages: text("available_packages").array().default(sql`ARRAY['50г', '100г', '500г', '1кг']`),
   isActive: boolean("is_active").default(true),
