@@ -23,11 +23,10 @@ export default function CategoriesGallery() {
     queryKey: ['/api/categories'],
   });
 
-  // Add wheel scroll support for mobile only
+  // Add wheel scroll support for all devices
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      // Only apply on mobile viewport
-      if (window.innerWidth < 768 && scrollContainerRef.current) {
+      if (scrollContainerRef.current) {
         e.preventDefault();
         const scrollAmount = e.deltaY * 2;
         scrollContainerRef.current.scrollLeft += scrollAmount;
@@ -84,69 +83,23 @@ export default function CategoriesGallery() {
         </div>
 
         <div className="relative">
-          {/* Animated version for desktop */}
-          <div className="hidden md:block">
-            <div className="categories-carousel flex gap-8">
-              {duplicatedCategories.map((category, index) => {
-                const translation = category.translations.find(t => t.language === language) || 
-                                  category.translations.find(t => t.name) || 
-                                  category.translations[0];
-                
-                return (
-                  <div 
-                    key={`${category.id}-${index}`}
-                    className="group relative flex-shrink-0 w-80 h-96 overflow-hidden rounded-2xl bg-white shadow-xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
-                    style={{
-                      backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
-                    }}
-                  >
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    
-                    {/* Content container that moves as one unit */}
-                    <div className="absolute bottom-6 left-6 right-6 transform transition-all duration-500 ease-out group-hover:-translate-y-12">
-                      {/* Title - always visible */}
-                      <h3 className="text-2xl font-bold text-white mb-4">
-                        {translation?.name || "Unnamed Category"}
-                      </h3>
-                      
-                      {/* Description and button - hidden by default, appear on hover */}
-                      <div className="opacity-0 max-h-0 overflow-hidden group-hover:opacity-100 group-hover:max-h-40 transition-all duration-500 ease-out">
-                        {translation?.description && (
-                          <p className="text-white/90 text-sm mb-4 leading-relaxed">
-                            {translation.description}
-                          </p>
-                        )}
-                        <button className="bg-secondary hover:bg-yellow-500 text-black px-8 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
-                          Переглянути
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Scrollable version for mobile/tablet */}
+          {/* Animated carousel with touch scroll support */}
           <div 
             ref={scrollContainerRef}
-            className="md:hidden flex gap-8 overflow-x-auto scrollbar-hide pb-4"
+            className="categories-carousel flex gap-8 overflow-x-auto scrollbar-hide pb-4"
             style={{
               scrollBehavior: 'smooth',
               WebkitOverflowScrolling: 'touch'
             }}
           >
-            {activeCategories.map((category) => {
+            {duplicatedCategories.map((category, index) => {
               const translation = category.translations.find(t => t.language === language) || 
                                 category.translations.find(t => t.name) || 
                                 category.translations[0];
               
               return (
                 <div 
-                  key={category.id}
+                  key={`${category.id}-${index}`}
                   className="group relative flex-shrink-0 w-80 h-96 overflow-hidden rounded-2xl bg-white shadow-xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
                   style={{
                     backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`,
