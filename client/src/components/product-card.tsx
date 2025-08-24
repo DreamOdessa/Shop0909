@@ -168,6 +168,14 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           src={isHovered && product.imageUrl2 ? product.imageUrl2 : (product.imageUrl || "/api/placeholder/400/300")}
           alt={translation?.name || "Product"}
           className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
+          onLoad={() => {
+            console.log("Image loaded:", {
+              isHovered,
+              hasImageUrl2: !!product.imageUrl2,
+              currentSrc: isHovered && product.imageUrl2 ? product.imageUrl2 : product.imageUrl,
+              productId: product.id
+            });
+          }}
         />
         
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
