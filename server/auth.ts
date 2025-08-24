@@ -116,18 +116,19 @@ export function setupAuth(app: Express) {
 
   // Google Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    // Handle both development and deployment domains
+    // Handle both development and production domains
     const isDevelopment = process.env.NODE_ENV === 'development';
-    const deploymentDomain = `${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.app`; // .repl.app for deployments
+    const customDomain = 'dream-odessa.com';
     
     const callbackURL = isDevelopment 
       ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`
-      : `https://${deploymentDomain}/api/auth/google/callback`;
+      : `https://${customDomain}/api/auth/google/callback`;
     
     const possibleCallbacks = [
       `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback`,
       `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/api/auth/google/callback`,
-      `https://${deploymentDomain}/api/auth/google/callback`
+      `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.app/api/auth/google/callback`,
+      `https://${customDomain}/api/auth/google/callback`
     ];
     console.log('Google OAuth callback URL:', callbackURL);
     console.log('Alternative URLs to add to Google Console:', possibleCallbacks);

@@ -8,7 +8,16 @@ Preferred communication style: Simple, everyday language.
 Preferred language: Russian - user prefers communication in Russian language.
 Interface language: Ukrainian - Ukrainian is the default/primary interface language for the application, with Russian and English as secondary language options for convenience.
 
-# Recent Changes (August 17, 2025)
+# Recent Changes (August 24, 2025)
+
+## Google OAuth Fixed for Custom Domain
+- **Custom domain integration**: Updated auth system for production domain `dream-odessa.com`
+- **Multi-environment support**: Code handles both development (Replit) and production (custom domain) 
+- **Redirect URI configuration**: Proper callback URLs for both environments
+- **Working development OAuth**: Google authentication fully functional in development mode
+- **Production ready**: Ready for deployment with custom domain Google OAuth support
+
+# Previous Changes (August 17, 2025)
 
 ## Authentication System Overhaul
 - **Removed Replit Auth completely** and implemented custom authentication system
