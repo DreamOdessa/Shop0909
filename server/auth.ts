@@ -315,14 +315,36 @@ export function setupAuth(app: Express) {
   });
 
   // Google OAuth routes
-  app.get('/api/auth/google', passport.authenticate('google'));
+  app.get('/api/auth/google', (req, res, next) => {
+    console.log('Starting Google OAuth flow...');
+    passport.authenticate('google')(req, res, next);
+  });
   
-  app.get('/api/auth/google/callback', 
-    passport.authenticate('google', { 
-      failureRedirect: '/auth?error=google_auth_failed',
-      successRedirect: '/'
-    })
-  );
+  app.get('/api/auth/google/callback', (req, res, next) => {
+    console.log('Google OAuth callback received:', req.query);
+    
+    passport.authenticate('google', (err: any, user: any, info: any) => {
+      if (err) {
+        console.error('Google OAuth error:', err);
+        return res.redirect('/auth?error=oauth_error');
+      }
+      
+      if (!user) {
+        console.log('Google OAuth failed - no user:', info);
+        return res.redirect('/auth?error=oauth_no_user');
+      }
+      
+      req.login(user, (loginErr) => {
+        if (loginErr) {
+          console.error('Login error after Google OAuth:', loginErr);
+          return res.redirect('/auth?error=login_error');
+        }
+        
+        console.log('Google OAuth success for user:', user.email);
+        res.redirect('/');
+      });
+    })(req, res, next);
+  });
 
   app.post('/api/auth/logout', (req, res) => {
     req.logout((err) => {
