@@ -908,9 +908,16 @@ export default function Admin() {
                                 }}
                                 onComplete={(result) => {
                                   if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
+                                    // Convert Google Storage URL to public route
+                                    const uploadURL = result.successful[0].uploadURL;
+                                    const url = new URL(uploadURL);
+                                    const pathParts = url.pathname.split('/');
+                                    const filename = pathParts[pathParts.length - 1];
+                                    const publicUrl = `/public-objects/uploads/${filename}`;
+                                    
                                     setCategoryForm(prev => ({ 
                                       ...prev, 
-                                      imageUrl: result.successful[0].uploadURL || ""
+                                      imageUrl: publicUrl
                                     }));
                                   }
                                 }}

@@ -10,6 +10,12 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 
 # Recent Changes (August 24, 2025)
 
+## Image System Fixes - COMPLETED
+- **Fixed category images**: Updated admin panel to convert Google Storage URLs to public routes
+- **Consistent image access**: Both products and categories now use `/public-objects/uploads/` endpoint
+- **Working category gallery**: Images display properly in categories carousel on homepage
+- **Streamlined upload system**: All new image uploads automatically use correct public URLs
+
 ## Product Card Image System Implementation - COMPLETED
 - **Dual image system**: Products now support main image (imageUrl) and hover image (imageUrl2)
 - **Public storage upload**: Created proper public upload endpoint for product images
@@ -18,6 +24,8 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **Database schema updated**: Added image_url2 and base_price_for columns to products table
 - **Image hover effects**: Smooth transition between main and application images on card hover
 - **Upload system fixed**: Images now upload to public directory with proper access permissions
+- **Product page removal**: Deleted individual product view pages - all interactions from product cards
+- **Vertical back button**: Elegant transparent button on left edge with smooth hover effects
 
 ## Google OAuth Fixed for Custom Domain
 - **Custom domain integration**: Updated auth system for production domain `dream-odessa.com`
