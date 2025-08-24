@@ -199,14 +199,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           />
         </Button>
 
-        <button
-          onClick={handleBuyNow}
-          className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center"
-        >
-          <span className="bg-white/95 text-primary px-6 py-3 rounded-full font-semibold backdrop-blur-sm">
-            Купить сейчас
-          </span>
-        </button>
+
 
         {/* Price badge */}
         <div className="absolute bottom-4 left-4 bg-white/95 rounded-full px-4 py-2 backdrop-blur-sm">
