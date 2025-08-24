@@ -33,7 +33,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      emailOrPhone: '',
+      phone: '',
       password: '',
     },
   });
@@ -292,14 +292,32 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
         <form onSubmit={loginForm.handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
           <FormField
             control={loginForm.control}
-            name="emailOrPhone"
+            name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email або номер телефону</FormLabel>
+                <FormLabel>Номер телефону</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="example@email.com або +380123456789"
+                    placeholder="+380123456789"
+                    value={field.value || '+380'}
+                    onChange={(e) => {
+                      let value = e.target.value;
+                      // Ensure it always starts with +380
+                      if (!value.startsWith('+380')) {
+                        value = '+380' + value.replace(/^\+?380?/, '');
+                      }
+                      // Limit to numbers after +380 and max length
+                      const numberPart = value.slice(4).replace(/\D/g, '');
+                      if (numberPart.length <= 9) {
+                        field.onChange('+380' + numberPart);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (!field.value || field.value === '') {
+                        field.onChange('+380');
+                      }
+                    }}
                     disabled={loginMutation.isPending}
                   />
                 </FormControl>

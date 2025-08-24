@@ -296,7 +296,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 // Auth schemas
 export const loginSchema = z.object({
-  emailOrPhone: z.string().min(1, "Введіть email або номер телефону"),
+  phone: z.string().min(13, "Введіть повний номер телефону").startsWith("+380", "Номер повинен починатися з +380"),
   password: z.string().min(6, "Пароль повинен містити мінімум 6 символів"),
 });
 

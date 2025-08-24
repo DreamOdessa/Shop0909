@@ -90,11 +90,11 @@ export function setupAuth(app: Express) {
 
   // Local Strategy
   passport.use(new LocalStrategy({
-    usernameField: 'emailOrPhone',
+    usernameField: 'phone',
     passwordField: 'password'
-  }, async (emailOrPhone, password, done) => {
+  }, async (phone, password, done) => {
     try {
-      const user = await storage.getUserByEmailOrPhone(emailOrPhone);
+      const user = await storage.getUserByEmailOrPhone(phone);
       if (!user || !user.password) {
         return done(null, false, { message: "Неправильні дані для входу" });
       }
