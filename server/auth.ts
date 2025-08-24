@@ -178,7 +178,7 @@ export function setupAuth(app: Express) {
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
     try {
-      const { email, phone, password, firstName, lastName } = req.body;
+      const { email, phone, password, confirmPassword, firstName, lastName } = req.body;
       
       // Determine which contact method is provided
       const contactMethod = email || phone;

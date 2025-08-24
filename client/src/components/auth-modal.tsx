@@ -44,6 +44,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       email: '',
       phone: '',
       password: '',
+      confirmPassword: '',
       firstName: '',
       lastName: '',
     },
@@ -459,6 +460,25 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                     {...field}
                     type="password"
                     placeholder="Мінімум 6 символів"
+                    disabled={registerMutation.isPending}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={registerForm.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Підтвердження пароля</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="password"
+                    placeholder="Повторіть пароль"
                     disabled={registerMutation.isPending}
                   />
                 </FormControl>
