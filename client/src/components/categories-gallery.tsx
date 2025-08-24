@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
 import { Loader2 } from "lucide-react";
+import { useRef, useEffect } from "react";
 
 interface Category {
   id: string;
@@ -16,10 +17,27 @@ interface Category {
 
 export default function CategoriesGallery() {
   const { language, t } = useLanguage();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: categories, isLoading } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
   });
+
+  // Add wheel scroll support for desktop
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      if (scrollContainerRef.current) {
+        e.preventDefault();
+        scrollContainerRef.current.scrollLeft += e.deltaY;
+      }
+    };
+
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener('wheel', handleWheel, { passive: false });
+      return () => container.removeEventListener('wheel', handleWheel);
+    }
+  }, []);
 
   if (isLoading || !categories) {
     return (
@@ -45,9 +63,6 @@ export default function CategoriesGallery() {
     .filter(cat => cat.translations.length > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  // Duplicate categories for infinite scroll effect
-  const duplicatedCategories = [...activeCategories, ...activeCategories];
-
   return (
     <section className="py-16 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4">
@@ -58,18 +73,28 @@ export default function CategoriesGallery() {
           <p className="text-lg text-gray-600">
             Оберіть категорію для перегляду товарів
           </p>
+          <p className="text-sm text-gray-500 mt-2">
+            Прокрутіть мишкою або свайпніть, щоб переглянути всі категорії
+          </p>
         </div>
 
         <div className="relative">
-          <div className="categories-carousel flex gap-8 animate-infinite-scroll">
-            {duplicatedCategories.map((category, index) => {
+          <div 
+            ref={scrollContainerRef}
+            className="flex gap-8 overflow-x-auto scrollbar-hide pb-4"
+            style={{
+              scrollBehavior: 'smooth',
+              WebkitOverflowScrolling: 'touch'
+            }}
+          >
+            {activeCategories.map((category, index) => {
               const translation = category.translations.find(t => t.language === language) || 
                                 category.translations.find(t => t.name) || 
                                 category.translations[0];
               
               return (
                 <div 
-                  key={`${category.id}-${index}`}
+                  key={category.id}
                   className="group relative flex-shrink-0 w-80 h-96 overflow-hidden rounded-2xl bg-white shadow-xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
                   style={{
                     backgroundImage: `url(${category.imageUrl || '/api/placeholder/400/400'})`,
