@@ -158,7 +158,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
 
   return (
     <div className="card-hover bg-white rounded-3xl shadow-lg overflow-hidden group border border-gray-100">
-      <div className="relative aspect-square overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={product.imageUrl || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300"}
           alt={translation?.name || "Product"}
@@ -198,58 +198,64 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
         </div>
       </div>
 
-      <div className="p-6">
-        <h3 className="font-bold text-xl text-primary mb-2 leading-tight">
+      <div className="p-4">
+        <h3 className="font-bold text-lg text-primary mb-2 leading-tight">
           {translation?.name || "Product"}
         </h3>
-        <p className="text-sm text-gray-600 mb-4 leading-relaxed">
+        <p className="text-xs text-gray-600 mb-3 leading-relaxed line-clamp-2">
           {translation?.shortDescription || translation?.description || ""}
         </p>
         
-        {/* Package Selection */}
-        <div className="space-y-3 mb-4">
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">
-              {t('package')}:
-            </label>
-            <Select value={selectedPackage} onValueChange={setSelectedPackage}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(product.availablePackages || ["50g", "100g", "500g", "1kg"]).map((pkg: string) => (
-                  <SelectItem key={pkg} value={pkg}>
-                    {pkg} - ₴{getPackagePrice(pkg)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {/* Package Selection - Grid of clickable cells */}
+        <div className="space-y-2 mb-3">
+          <label className="text-xs font-medium text-gray-700 block">
+            {t('package')}:
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {(product.availablePackages || ["50g", "100g", "500g", "1kg"]).map((pkg: string) => (
+              <button
+                key={pkg}
+                onClick={() => setSelectedPackage(pkg)}
+                className={`p-2 rounded-lg border-2 text-xs font-medium transition-all duration-200 ${
+                  selectedPackage === pkg
+                    ? 'border-primary bg-primary text-white shadow-md'
+                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:bg-primary/5'
+                }`}
+              >
+                <div className="text-center">
+                  <div className="font-semibold">{pkg}</div>
+                  <div className="text-xs opacity-80">₴{getPackagePrice(pkg)}</div>
+                </div>
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Quantity Selection */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">
-              {t('quantity')}:
-            </label>
-            <div className="flex items-center space-x-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                disabled={quantity <= 1}
-              >
-                <Minus className="h-4 w-4" />
-              </Button>
-              <span className="font-medium w-8 text-center">{quantity}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setQuantity(quantity + 1)}
-                disabled={quantity >= 10}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
+        {/* Quantity Selection */}
+        <div className="mb-3">
+          <label className="text-xs font-medium text-gray-700 mb-1 block">
+            {t('quantity')}:
+          </label>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              disabled={quantity <= 1}
+              className="h-8 w-8 p-0"
+            >
+              <Minus className="h-3 w-3" />
+            </Button>
+            <span className="font-medium w-8 text-center text-sm">{quantity}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setQuantity(quantity + 1)}
+              disabled={quantity >= 10}
+              className="h-8 w-8 p-0"
+            >
+              <Plus className="h-3 w-3" />
+            </Button>
           </div>
         </div>
         
@@ -257,31 +263,31 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           <span className="text-lg font-bold text-primary">
             ₴{(currentPrice * quantity).toFixed(2)}
           </span>
-          <span className="text-sm text-gray-500">
+          <span className="text-xs text-gray-500">
             ₴{currentPrice} за {selectedPackage}
           </span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           <Button
             onClick={handleAddToCart}
             disabled={addToCartMutation.isPending}
-            className="btn-modern w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-full font-semibold flex items-center justify-center gap-2"
+            className="btn-modern w-full bg-primary hover:bg-primary/90 text-white py-2 rounded-full font-medium flex items-center justify-center gap-2 text-sm"
           >
-            <ShoppingCart className="h-5 w-5" />
+            <ShoppingCart className="h-4 w-4" />
             {addToCartMutation.isPending ? t('loading') : t('add_to_cart')}
           </Button>
           
           <Button
             onClick={() => onOrderClick(product.id, product.availablePackages)}
             variant="outline"
-            className="w-full py-3 rounded-full font-semibold border-2 border-secondary text-secondary hover:bg-secondary hover:text-white transition-colors"
+            className="w-full py-2 rounded-full font-medium border-2 border-secondary text-secondary hover:bg-secondary hover:text-white transition-colors text-sm"
           >
             {t('order_now')}
           </Button>
         </div>
         
-        <div className="mt-4 flex items-center justify-between text-xs text-gray-500">
+        <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
           <span>{product.likesCount} лайків</span>
           <span className="text-secondary font-semibold">натуральний</span>
         </div>
