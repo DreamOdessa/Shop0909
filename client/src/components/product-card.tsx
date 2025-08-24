@@ -206,26 +206,23 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           {translation?.shortDescription || translation?.description || ""}
         </p>
         
-        {/* Package Selection - Grid of clickable cells */}
+        {/* Package Selection - Small compact cells */}
         <div className="space-y-2 mb-3">
           <label className="text-xs font-medium text-gray-700 block">
             {t('package')}:
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex gap-1 flex-wrap">
             {(product.availablePackages || ["50g", "100g", "500g", "1kg"]).map((pkg: string) => (
               <button
                 key={pkg}
                 onClick={() => setSelectedPackage(pkg)}
-                className={`p-2 rounded-lg border-2 text-xs font-medium transition-all duration-200 ${
+                className={`px-2 py-1 rounded-md border text-xs font-medium transition-all duration-200 ${
                   selectedPackage === pkg
-                    ? 'border-primary bg-primary text-white shadow-md'
-                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:bg-primary/5'
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-gray-200 bg-white text-gray-700 hover:border-primary'
                 }`}
               >
-                <div className="text-center">
-                  <div className="font-semibold">{pkg}</div>
-                  <div className="text-xs opacity-80">₴{getPackagePrice(pkg)}</div>
-                </div>
+                {pkg}
               </button>
             ))}
           </div>
