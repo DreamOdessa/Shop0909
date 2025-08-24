@@ -238,7 +238,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({ title: "Success", description: "Category created successfully" });
+      toast({ title: "Успіх", description: "Категорію створено" });
       setCategoryDialogOpen(false);
       resetCategoryForm();
     },
@@ -251,7 +251,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({ title: "Success", description: "Category updated successfully" });
+      // Убрано навязчивое уведомление при обновлении категории
       setCategoryDialogOpen(false);
       resetCategoryForm();
     },
