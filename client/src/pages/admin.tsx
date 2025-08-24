@@ -608,16 +608,11 @@ export default function Admin() {
                                 }}
                                 onComplete={async (result) => {
                                   if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
-                                    // Convert private URL to public URL
+                                    // Use the upload URL directly - it's already public
                                     const uploadURL = result.successful[0].uploadURL;
-                                    const url = new URL(uploadURL);
-                                    const pathParts = url.pathname.split('/');
-                                    const filename = pathParts[pathParts.length - 1];
-                                    const publicUrl = `/public-objects/uploads/${filename}`;
-                                    
                                     setProductForm(prev => ({ 
                                       ...prev, 
-                                      imageUrl: publicUrl
+                                      imageUrl: uploadURL
                                     }));
                                   }
                                 }}
@@ -649,16 +644,11 @@ export default function Admin() {
                                 }}
                                 onComplete={async (result) => {
                                   if (result.successful && result.successful.length > 0 && result.successful[0]?.uploadURL) {
-                                    // Convert private URL to public URL
+                                    // Use the upload URL directly - it's already public
                                     const uploadURL = result.successful[0].uploadURL;
-                                    const url = new URL(uploadURL);
-                                    const pathParts = url.pathname.split('/');
-                                    const filename = pathParts[pathParts.length - 1];
-                                    const publicUrl = `/public-objects/uploads/${filename}`;
-                                    
                                     setProductForm(prev => ({ 
                                       ...prev, 
-                                      imageUrl2: publicUrl
+                                      imageUrl2: uploadURL
                                     }));
                                   }
                                 }}

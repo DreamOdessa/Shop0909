@@ -10,6 +10,15 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 
 # Recent Changes (August 24, 2025)
 
+## Product Card Image System Implementation - COMPLETED
+- **Dual image system**: Products now support main image (imageUrl) and hover image (imageUrl2)
+- **Public storage upload**: Created proper public upload endpoint for product images
+- **Automatic price calculation**: Prices calculated based on base package size (basePriceFor field)
+- **Admin panel enhancements**: Added fields for second image upload and base package selection
+- **Database schema updated**: Added image_url2 and base_price_for columns to products table
+- **Image hover effects**: Smooth transition between main and application images on card hover
+- **Upload system fixed**: Images now upload to public directory with proper access permissions
+
 ## Google OAuth Fixed for Custom Domain
 - **Custom domain integration**: Updated auth system for production domain `dream-odessa.com`
 - **Multi-environment support**: Code handles both development (Replit) and production (custom domain) 
