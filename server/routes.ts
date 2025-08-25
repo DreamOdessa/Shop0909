@@ -148,6 +148,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         offset = "0"
       } = req.query;
 
+      // Debug logging
+      console.log('🔍 API /products Debug:', {
+        query: req.query,
+        categoryId,
+        language,
+        featured,
+        featuredBoolean: featured === "true",
+        search,
+        limit,
+        offset
+      });
+
       const options = {
         categoryId: categoryId as string,
         language: language as string,
@@ -158,6 +170,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const result = await storage.getProducts(options);
+      
+      console.log('📤 API Response:', {
+        productsCount: result.products?.length || 0,
+        total: result.total,
+        firstProduct: result.products?.[0]?.translations?.[0]?.name || 'none'
+      });
+      
       res.json(result);
     } catch (error) {
       console.error("Error fetching products:", error);

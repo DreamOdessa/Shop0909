@@ -29,11 +29,32 @@ export function ProductsGallery({ categoryId, featured, title, onOrderClick }: P
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
 
-  const { data: productsData, isLoading } = useQuery({
-    queryKey: ["/api/products", { categoryId, featured, language }],
+  const { data: productsData, isLoading, refetch } = useQuery({
+    queryKey: ["/api/products", { categoryId, featured, language, _t: Date.now() }],
+    staleTime: 0, // Force fresh data for debugging
+    gcTime: 0, // Don't cache for debugging (v5 syntax)
   });
 
+  // Force refetch on mount for featured products
+  useEffect(() => {
+    if (featured) {
+      refetch();
+    }
+  }, [featured, refetch]);
+
   const products = (productsData as any)?.products || [];
+
+  // Debug logging
+  console.log('ProductsGallery Debug:', {
+    featured,
+    categoryId,
+    language,
+    queryKey: ["/api/products", { categoryId, featured, language }],
+    productsData,
+    products,
+    productsLength: products.length,
+    isLoading
+  });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
