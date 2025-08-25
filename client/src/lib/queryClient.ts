@@ -34,9 +34,11 @@ export const getQueryFn: <T>(options: {
     // Handle query parameters
     if (queryKey.length > 1 && typeof queryKey[1] === 'object') {
       const params = new URLSearchParams();
-      const queryParams = queryKey[1] as Record<string, string>;
+      const queryParams = queryKey[1] as Record<string, any>;
       Object.entries(queryParams).forEach(([key, value]) => {
-        if (value) params.append(key, value);
+        if (value !== undefined && value !== null && value !== '') {
+          params.append(key, String(value));
+        }
       });
       if (params.toString()) {
         url += '?' + params.toString();

@@ -30,7 +30,7 @@ export function ProductsGallery({ categoryId, featured, title, onOrderClick }: P
   const [isVisible, setIsVisible] = useState(false);
 
   const { data: productsData, isLoading } = useQuery({
-    queryKey: ["/api/products", { categoryId, featured }],
+    queryKey: ["/api/products", { categoryId, featured, language }],
   });
 
   const products = (productsData as any)?.products || [];
