@@ -37,6 +37,9 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, admin, editor
   isVerified: boolean("is_verified").default(false),
+  isEmailVerified: boolean("is_email_verified").default(false),
+  emailVerificationCode: varchar("email_verification_code"),
+  emailVerificationExpiry: timestamp("email_verification_expiry"),
   verificationCode: varchar("verification_code"),
   verificationExpiry: timestamp("verification_expiry"),
   googleId: varchar("google_id").unique(),
@@ -296,6 +299,30 @@ export const insertUserSchema = createInsertSchema(users).omit({
   verificationExpiry: true,
 });
 
+// Profile update schema
+export const updateProfileSchema = z.object({
+  firstName: z.string().min(1, "Введіть ім'я"),
+  lastName: z.string().min(1, "Введіть прізвище"),
+  email: z.string().email("Введіть правильний email").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  profileImageUrl: z.string().optional(),
+});
+
+// Email verification schema
+export const emailVerificationSchema = z.object({
+  email: z.string().email("Введіть правильний email"),
+});
+
+// Password change schema
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Введіть поточний пароль"),
+  newPassword: z.string().min(6, "Новий пароль повинен містити мінімум 6 символів"),
+  confirmNewPassword: z.string().min(1, "Підтвердіть новий пароль"),
+}).refine((data) => data.newPassword === data.confirmNewPassword, {
+  message: "Паролі не співпадають",
+  path: ["confirmNewPassword"],
+});
+
 // Auth schemas
 export const loginSchema = z.object({
   phone: z.string().min(13, "Введіть повний номер телефону").startsWith("+380", "Номер повинен починатися з +380"),
@@ -324,3 +351,6 @@ export const verifyCodeSchema = z.object({
 export type LoginData = z.infer<typeof loginSchema>;
 export type RegisterData = z.infer<typeof registerSchema>;
 export type VerifyCodeData = z.infer<typeof verifyCodeSchema>;
+export type UpdateProfileData = z.infer<typeof updateProfileSchema>;
+export type EmailVerificationData = z.infer<typeof emailVerificationSchema>;
+export type ChangePasswordData = z.infer<typeof changePasswordSchema>;

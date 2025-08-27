@@ -1,0 +1,593 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArrowLeft, User, Mail, Lock, Camera, Check, X, Upload, Loader2 } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { useLanguage } from "@/components/language-provider";
+import { useToast } from "@/hooks/use-toast";
+import type { User as UserType, UpdateProfileData, EmailVerificationData, ChangePasswordData } from "@shared/schema";
+import { updateProfileSchema, emailVerificationSchema, changePasswordSchema } from "@shared/schema";
+
+export default function ProfileSettingsPage() {
+  const { t } = useLanguage();
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isUploading, setIsUploading] = useState(false);
+
+  const { data: user, isLoading: userLoading } = useQuery<UserType>({
+    queryKey: ['/api/auth/user'],
+    retry: false,
+  });
+
+  // Profile form
+  const profileForm = useForm<UpdateProfileData>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: {
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      profileImageUrl: user?.profileImageUrl || "",
+    },
+  });
+
+  // Email verification form
+  const emailForm = useForm<EmailVerificationData>({
+    resolver: zodResolver(emailVerificationSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  // Password change form
+  const passwordForm = useForm<ChangePasswordData>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmNewPassword: "",
+    },
+  });
+
+  // Update profile info whenever user data changes
+  React.useEffect(() => {
+    if (user) {
+      profileForm.reset({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        profileImageUrl: user.profileImageUrl || "",
+      });
+    }
+  }, [user, profileForm]);
+
+  // Profile update mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: UpdateProfileData) => {
+      const response = await apiRequest("PATCH", "/api/auth/profile", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      toast({
+        title: "Успіх",
+        description: "Профіль оновлено успішно",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Email verification mutation
+  const sendEmailVerificationMutation = useMutation({
+    mutationFn: async (data: EmailVerificationData) => {
+      const response = await apiRequest("POST", "/api/auth/send-email-verification", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Успіх",
+        description: "Лист для підтвердження надіслано на вашу електронну пошту",
+      });
+      emailForm.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Password change mutation
+  const changePasswordMutation = useMutation({
+    mutationFn: async (data: ChangePasswordData) => {
+      const response = await apiRequest("PATCH", "/api/auth/change-password", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Успіх",
+        description: "Пароль змінено успішно",
+      });
+      passwordForm.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Avatar upload handler
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Помилка",
+        description: "Файл занадто великий. Максимальний розмір: 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Помилка",
+        description: "Будь ласка, оберіть файл зображення",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload/avatar', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Помилка завантаження файлу');
+      }
+
+      const result = await response.json();
+      
+      // Update profile with new avatar URL
+      profileForm.setValue('profileImageUrl', result.url);
+      updateProfileMutation.mutate(profileForm.getValues());
+
+    } catch (error) {
+      toast({
+        title: "Помилка",
+        description: "Не вдалося завантажити зображення",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  if (userLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <Loader2 className="h-8 w-8 animate-spin text-white" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    setLocation('/profile');
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative">
+      {/* Vertical Back Button */}
+      <div className="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <Link href="/profile">
+          <button 
+            className="bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white p-3 rounded-r-lg transition-all duration-300 border border-white/10 hover:border-white/20 group"
+            data-testid="button-back-profile"
+          >
+            <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform duration-300" />
+          </button>
+        </Link>
+      </div>
+
+      <div className="container mx-auto px-4 py-8 pl-20">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-white mb-2">
+              Налаштування профілю
+            </h1>
+            <p className="text-white/70">
+              Керуйте своїми особистими даними та налаштуваннями
+            </p>
+          </div>
+
+          <Tabs defaultValue="profile" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-white/10 backdrop-blur-sm border-white/20">
+              <TabsTrigger value="profile" className="data-[state=active]:bg-white/20 text-white">
+                <User className="h-4 w-4 mr-2" />
+                Профіль
+              </TabsTrigger>
+              <TabsTrigger value="email" className="data-[state=active]:bg-white/20 text-white">
+                <Mail className="h-4 w-4 mr-2" />
+                Email
+              </TabsTrigger>
+              <TabsTrigger value="security" className="data-[state=active]:bg-white/20 text-white">
+                <Lock className="h-4 w-4 mr-2" />
+                Безпека
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Profile Tab */}
+            <TabsContent value="profile">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <CardHeader>
+                  <CardTitle>Особисті дані</CardTitle>
+                  <CardDescription className="text-white/70">
+                    Оновіть свою особисту інформацію
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Avatar Section */}
+                  <div className="flex flex-col items-center space-y-4">
+                    <div className="relative">
+                      {user.profileImageUrl ? (
+                        <img
+                          src={user.profileImageUrl}
+                          alt="Avatar"
+                          className="w-24 h-24 rounded-full object-cover border-4 border-white/20"
+                        />
+                      ) : (
+                        <div className="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center border-4 border-white/20">
+                          <User className="h-12 w-12 text-white/60" />
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 right-0">
+                        <label 
+                          htmlFor="avatar-upload" 
+                          className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-full cursor-pointer transition-colors shadow-lg"
+                        >
+                          {isUploading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Camera className="h-4 w-4" />
+                          )}
+                        </label>
+                        <input
+                          id="avatar-upload"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarUpload}
+                          className="hidden"
+                          disabled={isUploading}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-sm text-white/60 text-center">
+                      Натисніть на камеру, щоб змінити аватарку
+                    </p>
+                  </div>
+
+                  <Separator className="bg-white/20" />
+
+                  <Form {...profileForm}>
+                    <form onSubmit={profileForm.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={profileForm.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white">Ім'я</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                  placeholder="Введіть ім'я"
+                                  data-testid="input-first-name"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={profileForm.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white">Прізвище</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                  placeholder="Введіть прізвище"
+                                  data-testid="input-last-name"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={profileForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white flex items-center">
+                              Email
+                              {user.isEmailVerified ? (
+                                <Badge className="ml-2 bg-green-500/20 text-green-300 border-green-300/30">
+                                  <Check className="h-3 w-3 mr-1" />
+                                  Підтверджено
+                                </Badge>
+                              ) : (
+                                <Badge className="ml-2 bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
+                                  <X className="h-3 w-3 mr-1" />
+                                  Не підтверджено
+                                </Badge>
+                              )}
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="email"
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="Введіть email"
+                                data-testid="input-email"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={profileForm.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Телефон</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="+380..."
+                                data-testid="input-phone"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button
+                        type="submit"
+                        disabled={updateProfileMutation.isPending}
+                        className="bg-blue-500 hover:bg-blue-600 text-white"
+                        data-testid="button-save-profile"
+                      >
+                        {updateProfileMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Збереження...
+                          </>
+                        ) : (
+                          "Зберегти зміни"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Email Tab */}
+            <TabsContent value="email">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <CardHeader>
+                  <CardTitle>Підтвердження email</CardTitle>
+                  <CardDescription className="text-white/70">
+                    Підтвердіть свою електронну пошту для додаткової безпеки
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                    <div>
+                      <p className="font-medium">Поточний email:</p>
+                      <p className="text-white/70">{user.email || "Не вказано"}</p>
+                    </div>
+                    {user.isEmailVerified ? (
+                      <Badge className="bg-green-500/20 text-green-300 border-green-300/30">
+                        <Check className="h-4 w-4 mr-1" />
+                        Підтверджено
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
+                        <X className="h-4 w-4 mr-1" />
+                        Не підтверджено
+                      </Badge>
+                    )}
+                  </div>
+
+                  {!user.isEmailVerified && (
+                    <>
+                      <Separator className="bg-white/20" />
+                      <Form {...emailForm}>
+                        <form onSubmit={emailForm.handleSubmit((data) => sendEmailVerificationMutation.mutate(data))} className="space-y-4">
+                          <FormField
+                            control={emailForm.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-white">Новий email для підтвердження</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    type="email"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                    placeholder="Введіть email"
+                                    data-testid="input-verification-email"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <Button
+                            type="submit"
+                            disabled={sendEmailVerificationMutation.isPending}
+                            className="bg-blue-500 hover:bg-blue-600 text-white"
+                            data-testid="button-send-verification"
+                          >
+                            {sendEmailVerificationMutation.isPending ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Надсилання...
+                              </>
+                            ) : (
+                              "Надіслати код підтвердження"
+                            )}
+                          </Button>
+                        </form>
+                      </Form>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Security Tab */}
+            <TabsContent value="security">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <CardHeader>
+                  <CardTitle>Зміна пароля</CardTitle>
+                  <CardDescription className="text-white/70">
+                    Оновіть свій пароль для безпеки акаунту
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...passwordForm}>
+                    <form onSubmit={passwordForm.handleSubmit((data) => changePasswordMutation.mutate(data))} className="space-y-4">
+                      <FormField
+                        control={passwordForm.control}
+                        name="currentPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Поточний пароль</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="password"
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="Введіть поточний пароль"
+                                data-testid="input-current-password"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={passwordForm.control}
+                        name="newPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Новий пароль</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="password"
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="Введіть новий пароль"
+                                data-testid="input-new-password"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={passwordForm.control}
+                        name="confirmNewPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Підтвердіть новий пароль</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="password"
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="Повторіть новий пароль"
+                                data-testid="input-confirm-password"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button
+                        type="submit"
+                        disabled={changePasswordMutation.isPending}
+                        className="bg-red-500 hover:bg-red-600 text-white"
+                        data-testid="button-change-password"
+                      >
+                        {changePasswordMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Зміна...
+                          </>
+                        ) : (
+                          "Змінити пароль"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </div>
+  );
+}

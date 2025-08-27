@@ -11,6 +11,7 @@ import Home from "@/pages/home";
 import Category from "@/pages/category";
 import Admin from "@/pages/admin";
 import Profile from "@/pages/profile";
+import ProfileSettings from "@/pages/profile-settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/category/:slug" component={Category} />
 
       <Route path="/profile" component={Profile} />
+      <Route path="/profile/settings" component={ProfileSettings} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>

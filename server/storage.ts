@@ -36,12 +36,17 @@ export interface IStorage {
   createUser(user: Partial<User>): Promise<User>;
   verifyUser(id: string): Promise<User>;
   updateVerificationCode(id: string, code: string, expiry: Date): Promise<User>;
+  updateUserProfile(id: string, updates: Partial<User>): Promise<User>;
+  updateUserPassword(id: string, passwordHash: string): Promise<User>;
+  generateEmailVerificationCode(id: string, email: string): Promise<string>;
+  verifyEmailCode(id: string, code: string): Promise<boolean>;
   
   // Telegram verification operations
   createTelegramVerification(phone: string, code: string): Promise<void>;
   getTelegramVerification(phone: string, code: string): Promise<any>;
   verifyTelegramCode(phone: string, code: string, telegramId: string): Promise<boolean>;
   linkTelegramToUser(userId: string, telegramId: string, telegramUsername?: string): Promise<User>;
+  verifyUserWithTelegram(phone: string, telegramId: string, telegramUsername?: string): Promise<User | null>;
 
   // Category operations
   getCategories(language?: string): Promise<(Category & { translations?: CategoryTranslation[] })[]>;
@@ -201,32 +206,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async verifyUserWithTelegram(phone: string, telegramId: string, telegramUsername?: string): Promise<User | null> {
-    // Find user by phone
-    const user = await this.getUserByPhone(phone);
-    if (!user) {
-      return null;
-    }
 
-    // Update user with Telegram info and mark as verified
-    const [updatedUser] = await db
-      .update(users)
-      .set({ 
-        telegramId, 
-        telegramUsername,
-        isVerified: true,
-        updatedAt: new Date() 
-      })
-      .where(eq(users.id, user.id))
-      .returning();
-
-    // Clean up any telegram verifications for this phone
-    await db
-      .delete(telegramVerifications)
-      .where(eq(telegramVerifications.phone, phone));
-
-    return updatedUser;
-  }
 
   // Category operations
   async getCategories(language?: string): Promise<(Category & { translations?: CategoryTranslation[] })[]> {
@@ -653,6 +633,105 @@ export class DatabaseStorage implements IStorage {
   async cleanupTelegramVerifications(phone: string) {
     await db.delete(telegramVerifications)
       .where(eq(telegramVerifications.phone, phone));
+  }
+
+  // Profile management methods
+  async updateUserProfile(id: string, updates: Partial<User>): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+
+    return updatedUser;
+  }
+
+  async updateUserPassword(id: string, passwordHash: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ password: passwordHash, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+
+    return updatedUser;
+  }
+
+  async generateEmailVerificationCode(id: string, email: string): Promise<string> {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const expiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    await db
+      .update(users)
+      .set({ 
+        emailVerificationCode: code, 
+        emailVerificationExpiry: expiry,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id));
+
+    return code;
+  }
+
+  async verifyEmailCode(id: string, code: string): Promise<boolean> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id));
+
+    if (!user || !user.emailVerificationCode || !user.emailVerificationExpiry) {
+      return false;
+    }
+
+    if (user.emailVerificationCode !== code) {
+      return false;
+    }
+
+    if (user.emailVerificationExpiry < new Date()) {
+      return false;
+    }
+
+    // Mark email as verified and clear verification code
+    await db
+      .update(users)
+      .set({ 
+        isEmailVerified: true,
+        emailVerificationCode: null,
+        emailVerificationExpiry: null,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id));
+
+    return true;
+  }
+
+  async verifyUserWithTelegram(phone: string, telegramId: string, telegramUsername?: string): Promise<User | null> {
+    try {
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.phone, phone));
+
+      if (!user) {
+        return null;
+      }
+
+      // Update user with verification and Telegram data
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          isVerified: true,
+          telegramId,
+          telegramUsername,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+
+      return updatedUser;
+    } catch (error) {
+      console.error('Error verifying user with Telegram:', error);
+      return null;
+    }
   }
 }
 

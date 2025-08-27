@@ -8,10 +8,15 @@ import {
   insertCategorySchema,
   insertProductSchema,
   insertCategoryTranslationSchema,
-  insertProductTranslationSchema
+  insertProductTranslationSchema,
+  updateProfileSchema,
+  emailVerificationSchema,
+  changePasswordSchema
 } from "@shared/schema";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { z } from "zod";
+import multer from "multer";
+import bcrypt from "bcrypt";
 
 // Utility function to generate URL-friendly slugs
 function generateSlug(text: string): string {
@@ -102,6 +107,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching liked products:", error);
       res.status(500).json({ message: "Failed to fetch liked products" });
+    }
+  });
+
+  // Profile management routes
+  app.patch('/api/auth/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const validatedData = updateProfileSchema.parse(req.body);
+      
+      const updatedUser = await storage.updateUserProfile(userId, validatedData);
+      res.json(updatedUser);
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      res.status(400).json({ message: error.message || "Failed to update profile" });
+    }
+  });
+
+  app.patch('/api/auth/change-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+      
+      // Verify current password
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: "Користувач не знайдений" });
+      }
+
+      // Hash new password
+      const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+      
+      if (!isValidPassword) {
+        return res.status(400).json({ message: "Неправильний поточний пароль" });
+      }
+
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+      const updatedUser = await storage.updateUserPassword(userId, newPasswordHash);
+      
+      res.json({ message: "Пароль успішно змінено" });
+    } catch (error: any) {
+      console.error("Error changing password:", error);
+      res.status(400).json({ message: error.message || "Failed to change password" });
+    }
+  });
+
+  app.post('/api/auth/send-email-verification', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { email } = emailVerificationSchema.parse(req.body);
+      
+      const code = await storage.generateEmailVerificationCode(userId, email);
+      
+      // In a real app, you would send the email here
+      // For demo purposes, we'll just return success
+      console.log(`Email verification code for ${email}: ${code}`);
+      
+      res.json({ message: "Код підтвердження надіслано на email" });
+    } catch (error: any) {
+      console.error("Error sending email verification:", error);
+      res.status(400).json({ message: error.message || "Failed to send verification" });
+    }
+  });
+
+  app.post('/api/auth/verify-email', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { code } = req.body;
+      
+      const isValid = await storage.verifyEmailCode(userId, code);
+      
+      if (!isValid) {
+        return res.status(400).json({ message: "Невірний або застарілий код" });
+      }
+      
+      res.json({ message: "Email успішно підтверджено" });
+    } catch (error: any) {
+      console.error("Error verifying email:", error);
+      res.status(400).json({ message: error.message || "Failed to verify email" });
+    }
+  });
+
+  // Avatar upload configuration
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only image files are allowed'));
+      }
+    },
+  });
+
+  // Avatar upload endpoint
+  app.post('/api/upload/avatar', isAuthenticated, upload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const userId = req.user.id;
+      const file = req.file;
+      
+      // Generate unique filename
+      const timestamp = Date.now();
+      const originalName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '');
+      const fileName = `avatars/${userId}-${timestamp}-${originalName}`;
+
+      // Upload to object storage
+      const objectStorage = new ObjectStorageService();
+      const uploadResult = await objectStorage.uploadFile(fileName, file.buffer, file.mimetype);
+      
+      if (!uploadResult.success || !uploadResult.url) {
+        throw new Error('Failed to upload avatar to storage');
+      }
+
+      // Convert storage URL to public URL
+      const publicUrl = uploadResult.url.replace('/private-objects/', '/public-objects/');
+      
+      // Update user profile with new avatar URL
+      const updatedUser = await storage.updateUserProfile(userId, { 
+        profileImageUrl: publicUrl 
+      });
+
+      res.json({ 
+        success: true, 
+        url: publicUrl,
+        message: "Аватарка успішно завантажена" 
+      });
+    } catch (error: any) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: error.message || "Failed to upload avatar" 
+      });
     }
   });
 

@@ -217,6 +217,39 @@ export class ObjectStorageService {
     const entityId = rawObjectPath.slice(objectEntityDir.length);
     return `/objects/${entityId}`;
   }
+
+  // Upload a file to object storage
+  async uploadFile(filePath: string, buffer: Buffer, contentType: string): Promise<{ success: boolean; url?: string; error?: string }> {
+    try {
+      const privateObjectDir = this.getPrivateObjectDir();
+      const fullPath = `${privateObjectDir}/${filePath}`;
+      
+      const { bucketName, objectName } = parseObjectPath(fullPath);
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+
+      // Upload the buffer to the file
+      await file.save(buffer, {
+        metadata: {
+          contentType,
+        },
+      });
+
+      // Return the object path that can be used to retrieve the file
+      const objectPath = `/objects/${filePath}`;
+      
+      return {
+        success: true,
+        url: objectPath,
+      };
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
+  }
 }
 
 function parseObjectPath(path: string): {
