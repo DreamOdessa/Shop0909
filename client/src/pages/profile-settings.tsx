@@ -435,20 +435,20 @@ export default function ProfileSettingsPage() {
                       <div className="space-y-2">
                         <Label className="text-white flex items-center">
                           Email
-                          {user.isEmailVerified ? (
+                          {user?.isEmailVerified ? (
                             <Badge className="ml-2 bg-green-500/20 text-green-300 border-green-300/30">
                               <Check className="h-3 w-3 mr-1" />
                               Підтверджено
                             </Badge>
-                          ) : user.email ? (
+                          ) : user?.email ? (
                             <Badge className="ml-2 bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
                               <X className="h-3 w-3 mr-1" />
                               Не підтверджено
                             </Badge>
                           ) : null}
                         </Label>
-                        <div className="p-3 bg-white/5 border border-white/20 rounded-md text-white/70">
-                          {user.email || "Не вказано"}
+                        <div className="p-3 bg-white/5 border border-white/20 rounded-md text-white">
+                          {user?.email || "Не вказано"}
                         </div>
                         {!user.email && (
                           <p className="text-sm text-white/60">
@@ -610,7 +610,17 @@ export default function ProfileSettingsPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <Form {...profileForm}>
-                    <form onSubmit={profileForm.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-6">
+                    <form onSubmit={profileForm.handleSubmit((data) => {
+                      // Only update if email is different from current email
+                      if (data.email !== user?.email) {
+                        updateProfileMutation.mutate(data);
+                      } else {
+                        toast({
+                          title: "Інформація",
+                          description: "Email вже збережено",
+                        });
+                      }
+                    })} className="space-y-6">
                       {/* Email Input Section */}
                       <div className="p-4 bg-white/5 rounded-lg space-y-4">
                         <h3 className="text-lg font-semibold text-white flex items-center">

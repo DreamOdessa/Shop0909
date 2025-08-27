@@ -643,6 +643,17 @@ export class DatabaseStorage implements IStorage {
 
   // Profile management methods
   async updateUserProfile(id: string, updates: Partial<User>): Promise<User> {
+    // Get current user data first
+    const currentUser = await this.getUser(id);
+    if (!currentUser) {
+      throw new Error("User not found");
+    }
+
+    // If email is being updated and it's the same as current email, don't include it in the update
+    if (updates.email && updates.email === currentUser.email) {
+      delete updates.email;
+    }
+
     const [updatedUser] = await db
       .update(users)
       .set({ ...updates, updatedAt: new Date() })
