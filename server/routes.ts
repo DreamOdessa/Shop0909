@@ -17,6 +17,8 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { z } from "zod";
 import multer from "multer";
 import bcrypt from "bcrypt";
+import nodemailer from "nodemailer";
+import { emailService } from "./emailService";
 
 // Utility function to generate URL-friendly slugs
 function generateSlug(text: string): string {
@@ -159,9 +161,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const code = await storage.generateEmailVerificationCode(userId, email);
       
-      // In a real app, you would send the email here
-      // For demo purposes, we'll just return success
-      console.log(`Email verification code for ${email}: ${code}`);
+      // Send actual email
+      const emailSent = await emailService.sendVerificationCode(email, code);
+      
+      if (!emailSent) {
+        return res.status(500).json({ message: "Помилка надсилання email" });
+      }
       
       res.json({ message: "Код підтвердження надіслано на email" });
     } catch (error: any) {

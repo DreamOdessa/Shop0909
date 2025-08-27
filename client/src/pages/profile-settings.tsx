@@ -24,6 +24,8 @@ export default function ProfileSettingsPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isUploading, setIsUploading] = useState(false);
+  const [showCodeInput, setShowCodeInput] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
 
   const { data: user, isLoading: userLoading } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
@@ -103,10 +105,34 @@ export default function ProfileSettingsPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Успіх",
-        description: "Лист для підтвердження надіслано на вашу електронну пошту",
+        title: "Успіх", 
+        description: "Код підтвердження надіслано на вашу електронну пошту",
       });
-      emailForm.reset();
+      setShowCodeInput(true);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Email verification code mutation
+  const verifyEmailCodeMutation = useMutation({
+    mutationFn: async (code: string) => {
+      const response = await apiRequest("POST", "/api/auth/verify-email", { code });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Успіх",
+        description: "Email успішно підтверджено",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      setShowCodeInput(false);
+      setVerificationCode("");
     },
     onError: (error: Error) => {
       toast({
@@ -490,6 +516,41 @@ export default function ProfileSettingsPage() {
                           </Button>
                         </form>
                       </Form>
+
+                      {showCodeInput && (
+                        <>
+                          <Separator className="bg-white/20" />
+                          <div className="space-y-4">
+                            <Label className="text-white">Код підтвердження</Label>
+                            <div className="flex space-x-2">
+                              <Input
+                                type="text"
+                                value={verificationCode}
+                                onChange={(e) => setVerificationCode(e.target.value)}
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                placeholder="Введіть 6-значний код"
+                                maxLength={6}
+                                data-testid="input-verification-code"
+                              />
+                              <Button
+                                onClick={() => verifyEmailCodeMutation.mutate(verificationCode)}
+                                disabled={verifyEmailCodeMutation.isPending || verificationCode.length < 6}
+                                className="bg-green-500 hover:bg-green-600 text-white"
+                                data-testid="button-verify-code"
+                              >
+                                {verifyEmailCodeMutation.isPending ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  "Підтвердити"
+                                )}
+                              </Button>
+                            </div>
+                            <p className="text-sm text-white/70">
+                              Введіть 6-значний код з вашої електронної пошти
+                            </p>
+                          </div>
+                        </>
+                      )}
                     </>
                   )}
                 </CardContent>
