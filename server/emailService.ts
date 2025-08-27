@@ -17,20 +17,47 @@ export class EmailService {
         },
       });
     } else {
-      // Development: Use Ethereal Email for testing
+      // Development: Create test account
+      this.createTestAccount();
+    }
+  }
+
+  private async createTestAccount() {
+    try {
+      // Create test account with Ethereal Email
+      const testAccount = await nodemailer.createTestAccount();
+      
       this.transporter = nodemailer.createTransport({
-        host: "smtp.ethereal.email",
-        port: 587,
-        secure: false,
+        host: testAccount.smtp.host,
+        port: testAccount.smtp.port,
+        secure: testAccount.smtp.secure,
         auth: {
-          user: "ethereal.user@ethereal.email",
-          pass: "ethereal.pass",
+          user: testAccount.user,
+          pass: testAccount.pass,
         },
       });
+      
+      console.log('📧 Test email account created:');
+      console.log('   User:', testAccount.user);
+      console.log('   Pass:', testAccount.pass);
+    } catch (error) {
+      console.error('Failed to create test account, using console logging instead');
+      // Fallback: no transporter, will log to console
+      this.transporter = null as any;
     }
   }
 
   async sendVerificationCode(email: string, code: string): Promise<boolean> {
+    // Fallback for development if email service is not available
+    if (!this.transporter) {
+      console.log('\n📧 EMAIL VERIFICATION CODE 📧');
+      console.log('================================');
+      console.log(`To: ${email}`);
+      console.log(`Code: ${code}`);
+      console.log('================================\n');
+      return true;
+    }
+
     try {
       const mailOptions = {
         from: process.env.FROM_EMAIL || '"Dream Shop" <noreply@dream-odessa.com>',
