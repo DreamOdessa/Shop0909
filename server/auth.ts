@@ -36,8 +36,15 @@ async function sendTelegramVerification(emailOrPhone: string, code: string): Pro
   console.log(`Verification code for ${emailOrPhone}: ${code}`);
   
   if (isEmail(emailOrPhone)) {
-    // For email - direct verification
-    return true;
+    // For email - send through email service
+    try {
+      const { emailService } = await import('./emailService');
+      const emailSent = await emailService.sendVerificationCode(emailOrPhone, code);
+      return emailSent;
+    } catch (error) {
+      console.error('Error sending email verification:', error);
+      return false;
+    }
   } else {
     // For phone - use Telegram bot verification
     // Store verification data for Telegram bot to pick up

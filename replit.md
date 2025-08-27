@@ -8,7 +8,18 @@ Preferred communication style: Simple, everyday language.
 Preferred language: Russian - user prefers communication in Russian language.
 Interface language: Ukrainian - Ukrainian is the default/primary interface language for the application, with Russian and English as secondary language options for convenience.
 
-# Recent Changes (August 24, 2025)
+# Recent Changes (August 27, 2025)
+
+## Profile Settings System - COMPLETED
+- **Complete profile management**: Created comprehensive `/profile/settings` page with tabbed interface
+- **Avatar upload system**: Users can upload profile pictures (up to 5MB) using multer and Object Storage
+- **Email verification**: Real email sending via nodemailer with Gmail SMTP integration
+- **Password management**: Secure password change with current password verification
+- **Back navigation**: Elegant transparent back button with smooth hover effects
+- **Database schema**: Added email verification fields and avatar support
+- **Mixed verification**: Email users get email codes, phone users use Telegram bot verification
+
+# Previous Changes (August 24, 2025)
 
 ## Image System Fixes - COMPLETED
 - **Fixed category images**: Updated admin panel to convert Google Storage URLs to public routes
