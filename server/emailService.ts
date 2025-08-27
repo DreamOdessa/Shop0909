@@ -5,8 +5,8 @@ export class EmailService {
 
   constructor() {
     // Configure transporter based on environment
-    if (process.env.NODE_ENV === 'production') {
-      // Production email configuration (use your SMTP provider)
+    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+      // Use real SMTP settings when provided
       this.transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST || "smtp.gmail.com",
         port: parseInt(process.env.SMTP_PORT || "587"),
@@ -16,6 +16,7 @@ export class EmailService {
           pass: process.env.SMTP_PASS,
         },
       });
+      console.log('📧 Real SMTP configured with:', process.env.SMTP_HOST);
     } else {
       // Development: Create test account
       this.createTestAccount();
