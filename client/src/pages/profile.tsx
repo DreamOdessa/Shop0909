@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Heart, ShoppingBag, User, LogOut, Shield, Settings } from "lucide-react";
+import { Heart, ShoppingBag, User, LogOut, Shield, Settings, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/components/language-provider";
 import type { User as UserType, Product as ProductType } from "@shared/schema";
@@ -65,8 +65,20 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative">
+      {/* Vertical Back Button */}
+      <div className="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <Link href="/">
+          <button 
+            className="bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white p-3 rounded-r-lg transition-all duration-300 border border-white/10 hover:border-white/20 group"
+            data-testid="button-back-home"
+          >
+            <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform duration-300" />
+          </button>
+        </Link>
+      </div>
+
+      <div className="container mx-auto px-4 py-8 pl-20">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8">
