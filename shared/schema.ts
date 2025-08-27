@@ -46,6 +46,7 @@ export const users = pgTable("users", {
   appleId: varchar("apple_id").unique(),
   telegramId: varchar("telegram_id").unique(),
   telegramUsername: varchar("telegram_username"),
+  notificationPreference: varchar("notification_preference").default("telegram"), // email, telegram, both
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -306,6 +307,7 @@ export const updateProfileSchema = z.object({
   email: z.string().email("Введіть правильний email").optional().or(z.literal("")),
   phone: z.string().optional(),
   profileImageUrl: z.string().optional(),
+  notificationPreference: z.enum(["email", "telegram", "both"]).optional(),
 });
 
 // Email verification schema
@@ -330,15 +332,11 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  email: z.string().email("Введіть правильний email").optional().or(z.literal("")),
-  phone: z.string().min(1, "Введіть номер телефону").optional().or(z.literal("")),
+  phone: z.string().min(13, "Введіть повний номер телефону").startsWith("+380", "Номер повинен починатися з +380"),
   password: z.string().min(6, "Пароль повинен містити мінімум 6 символів"),
   confirmPassword: z.string().min(1, "Підтвердіть пароль"),
   firstName: z.string().min(1, "Введіть ім'я"),
   lastName: z.string().min(1, "Введіть прізвище"),
-}).refine((data) => data.email || data.phone, {
-  message: "Введіть email або номер телефону",
-  path: ["email"],
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Паролі не співпадають",
   path: ["confirmPassword"],

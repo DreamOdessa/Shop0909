@@ -185,14 +185,10 @@ export function setupAuth(app: Express) {
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
     try {
-      const { email, phone, password, confirmPassword, firstName, lastName } = req.body;
-      
-      // Determine which contact method is provided
-      const contactMethod = email || phone;
-      const isEmailProvided = !!email;
+      const { phone, password, confirmPassword, firstName, lastName } = req.body;
       
       // Check if user already exists
-      const existingUser = await storage.getUserByEmailOrPhone(contactMethod);
+      const existingUser = await storage.getUserByEmailOrPhone(phone);
       if (existingUser) {
         return res.status(400).json({ message: "Користувач вже існує" });
       }
@@ -204,11 +200,12 @@ export function setupAuth(app: Express) {
       // Hash password
       const hashedPassword = await hashPassword(password);
       
-      // Determine role (admin only for denyakray@gmail.com)
-      const role = isAdmin(isEmailProvided ? email : undefined) ? "admin" : "user";
+      // Role is always "user" for phone registration
+      const role = "user";
 
       // Create user data
       const userData: any = {
+        phone,
         password: hashedPassword,
         firstName,
         lastName,
@@ -218,22 +215,16 @@ export function setupAuth(app: Express) {
         isVerified: false,
       };
 
-      // Set email or phone based on what was provided
-      if (isEmailProvided) {
-        userData.email = email;
-      } else {
-        userData.phone = phone;
-      }
-
       const user = await storage.createUser(userData);
       
-      // Send verification code
-      await sendTelegramVerification(contactMethod, verificationCode);
+      // Send verification code via Telegram
+      await storage.createTelegramVerification(phone, verificationCode);
+      console.log(`Telegram verification created for ${phone} with code ${verificationCode}`);
 
       res.status(201).json({ 
         message: "Код підтвердження надіслано", 
         userId: user.id,
-        type: isEmailProvided ? 'email' : 'phone'
+        type: 'phone'
       });
     } catch (error) {
       console.error("Registration error:", error);

@@ -18,6 +18,9 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **Back navigation**: Elegant transparent back button with smooth hover effects
 - **Database schema**: Added email verification fields and avatar support
 - **Mixed verification**: Email users get email codes, phone users use Telegram bot verification
+- **Phone-only registration**: Removed email from registration form, now only phone number required
+- **Notification preferences**: Added new settings tab for choosing email/telegram/both notifications
+- **Email as optional**: Email moved to profile settings for notifications about products and discounts
 
 # Previous Changes (August 24, 2025)
 

@@ -8,10 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, User, Mail, Lock, Camera, Check, X, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, User, Mail, Lock, Camera, Check, X, Upload, Loader2, Bell } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/components/language-provider";
 import { useToast } from "@/hooks/use-toast";
@@ -41,6 +42,7 @@ export default function ProfileSettingsPage() {
       email: user?.email || "",
       phone: user?.phone || "",
       profileImageUrl: user?.profileImageUrl || "",
+      notificationPreference: (user?.notificationPreference as "email" | "telegram" | "both") || "telegram",
     },
   });
 
@@ -71,6 +73,7 @@ export default function ProfileSettingsPage() {
         email: user.email || "",
         phone: user.phone || "",
         profileImageUrl: user.profileImageUrl || "",
+        notificationPreference: (user.notificationPreference as "email" | "telegram" | "both") || "telegram",
       });
     }
   }, [user, profileForm]);
@@ -266,7 +269,7 @@ export default function ProfileSettingsPage() {
           </div>
 
           <Tabs defaultValue="profile" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 bg-white/10 backdrop-blur-sm border-white/20">
+            <TabsList className="grid w-full grid-cols-4 bg-white/10 backdrop-blur-sm border-white/20">
               <TabsTrigger value="profile" className="data-[state=active]:bg-white/20 text-white">
                 <User className="h-4 w-4 mr-2" />
                 Профіль
@@ -274,6 +277,10 @@ export default function ProfileSettingsPage() {
               <TabsTrigger value="email" className="data-[state=active]:bg-white/20 text-white">
                 <Mail className="h-4 w-4 mr-2" />
                 Email
+              </TabsTrigger>
+              <TabsTrigger value="notifications" className="data-[state=active]:bg-white/20 text-white">
+                <Bell className="h-4 w-4 mr-2" />
+                Сповіщення
               </TabsTrigger>
               <TabsTrigger value="security" className="data-[state=active]:bg-white/20 text-white">
                 <Lock className="h-4 w-4 mr-2" />
@@ -553,6 +560,146 @@ export default function ProfileSettingsPage() {
                       )}
                     </>
                   )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Notifications Tab */}
+            <TabsContent value="notifications">
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <CardHeader>
+                  <CardTitle>Налаштування сповіщень</CardTitle>
+                  <CardDescription className="text-white/70">
+                    Виберіть спосіб отримання сповіщень про нові продукти, знижки та акції
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <Form {...profileForm}>
+                    <form onSubmit={profileForm.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-6">
+                      {/* Email Input Section */}
+                      <div className="p-4 bg-white/5 rounded-lg space-y-4">
+                        <h3 className="text-lg font-semibold text-white flex items-center">
+                          <Mail className="mr-2 h-5 w-5" />
+                          Email для сповіщень
+                        </h3>
+                        <p className="text-white/70 text-sm">
+                          Додайте email адресу для отримання інформації про нові продукти та акції
+                        </p>
+                        
+                        <FormField
+                          control={profileForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white flex items-center">
+                                Email адреса
+                                {user?.isEmailVerified ? (
+                                  <Badge className="ml-2 bg-green-500/20 text-green-300 border-green-300/30">
+                                    <Check className="h-3 w-3 mr-1" />
+                                    Підтверджено
+                                  </Badge>
+                                ) : user?.email ? (
+                                  <Badge className="ml-2 bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
+                                    <X className="h-3 w-3 mr-1" />
+                                    Не підтверджено
+                                  </Badge>
+                                ) : null}
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="email"
+                                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                  placeholder="example@email.com"
+                                  data-testid="input-notification-email"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        {profileForm.watch("email") && !user?.isEmailVerified && (
+                          <p className="text-sm text-yellow-300">
+                            Для отримання email сповіщень підтвердіть адресу у вкладці "Email"
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Notification Preference Selection */}
+                      <div className="p-4 bg-white/5 rounded-lg space-y-4">
+                        <h3 className="text-lg font-semibold text-white flex items-center">
+                          <Bell className="mr-2 h-5 w-5" />
+                          Спосіб отримання сповіщень
+                        </h3>
+                        <p className="text-white/70 text-sm">
+                          Виберіть, як ви хочете отримувати інформацію про новинки та акції
+                        </p>
+
+                        <FormField
+                          control={profileForm.control}
+                          name="notificationPreference"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white">Канал сповіщень</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value || "telegram"}>
+                                <FormControl>
+                                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                                    <SelectValue placeholder="Виберіть спосіб сповіщень" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="telegram">
+                                    Тільки Telegram
+                                  </SelectItem>
+                                  <SelectItem value="email">
+                                    Тільки Email
+                                  </SelectItem>
+                                  <SelectItem value="both">
+                                    Email і Telegram
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                              
+                              {/* Info messages for each option */}
+                              {field.value === "email" && !profileForm.watch("email") && (
+                                <p className="text-sm text-yellow-300">
+                                  Для email сповіщень потрібно вказати email адресу вище
+                                </p>
+                              )}
+                              {field.value === "both" && !profileForm.watch("email") && (
+                                <p className="text-sm text-yellow-300">
+                                  Для комбінованих сповіщень потрібно вказати email адресу вище
+                                </p>
+                              )}
+                              {field.value === "telegram" && (
+                                <p className="text-sm text-green-300">
+                                  Сповіщення будуть надходити через Telegram бот @DREAM_zakbot
+                                </p>
+                              )}
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <Button
+                        type="submit"
+                        disabled={updateProfileMutation.isPending}
+                        className="bg-blue-500 hover:bg-blue-600 text-white w-full"
+                        data-testid="button-save-notifications"
+                      >
+                        {updateProfileMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Збереження...
+                          </>
+                        ) : (
+                          "Зберегти налаштування сповіщень"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
                 </CardContent>
               </Card>
             </TabsContent>

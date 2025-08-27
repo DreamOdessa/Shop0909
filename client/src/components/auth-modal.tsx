@@ -41,7 +41,6 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const registerForm = useForm<RegisterData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      email: '',
       phone: '',
       password: '',
       confirmPassword: '',
@@ -411,25 +410,6 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
               )}
             />
           </div>
-
-          <FormField
-            control={registerForm.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email адреса</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="email"
-                    placeholder="example@email.com"
-                    disabled={registerMutation.isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           <FormField
             control={registerForm.control}
