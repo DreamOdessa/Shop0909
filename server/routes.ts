@@ -193,6 +193,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Phone change request endpoint
+  app.post('/api/auth/request-phone-change', isAuthenticated, async (req: any, res) => {
+    try {
+      const { newPhone } = req.body;
+      if (!newPhone || !newPhone.startsWith('+380')) {
+        return res.status(400).json({ message: "Некоректний номер телефону" });
+      }
+
+      // Check if phone is already in use
+      const existingUser = await storage.getUserByEmailOrPhone(newPhone);
+      if (existingUser && existingUser.id !== req.user.id) {
+        return res.status(400).json({ message: "Цей номер телефону вже використовується" });
+      }
+
+      // Create Telegram verification entry
+      const verificationCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+      await storage.createTelegramVerification(newPhone, verificationCode);
+
+      res.json({ 
+        message: "Запит на зміну номера створено. Підтвердіть номер через Telegram бот @DREAM_zakbot",
+        phone: newPhone
+      });
+    } catch (error: any) {
+      console.error("Error requesting phone change:", error);
+      res.status(500).json({ message: "Помилка створення запиту на зміну номера" });
+    }
+  });
+
   // Avatar upload configuration
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -716,7 +744,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { phone, telegramId, telegramUsername } = req.body;
       
-      // Find unverified user by phone
+      // Check if this is a phone change request (look for pending verification)
+      const verification = await storage.getTelegramVerification(phone, '');
+      
+      if (verification) {
+        // This is a phone change request - find the user who requested it
+        // For now, we'll update based on telegram ID or existing unverified user
+        const existingUser = await storage.getUserByPhone(phone);
+        
+        if (!existingUser) {
+          // Check for any user with matching telegram ID (phone change scenario)
+          const allUsers = await storage.getAllUsers();
+          const userByTelegram = allUsers?.find((u: any) => u.telegramId === telegramId);
+          
+          if (userByTelegram) {
+            // Update user's phone number
+            const updatedUser = await storage.updateUserProfile(userByTelegram.id, {
+              phone: phone,
+              telegramId: telegramId,
+              telegramUsername: telegramUsername || userByTelegram.telegramUsername
+            });
+            
+            // Clean up verification
+            await storage.cleanupTelegramVerifications(phone);
+            
+            return res.json({ 
+              success: true, 
+              message: 'Номер телефону успішно змінено та підтверджено',
+              user: updatedUser 
+            });
+          }
+        }
+      }
+      
+      // Original verification logic for new registrations
       const user = await storage.getUserByPhone(phone);
       if (!user) {
         return res.json({ success: false, message: 'Користувач не знайдений' });

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, User, Mail, Lock, Camera, Check, X, Upload, Loader2, Bell } from "lucide-react";
+import { ArrowLeft, User, Mail, Lock, Camera, Check, X, Upload, Loader2, Bell, Phone } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/components/language-provider";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,11 @@ export default function ProfileSettingsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [showCodeInput, setShowCodeInput] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
+  
+  // Phone change states
+  const [showPhoneChange, setShowPhoneChange] = useState(false);
+  const [newPhone, setNewPhone] = useState("");
+  const [phoneChangeStep, setPhoneChangeStep] = useState<'input' | 'verify' | 'completed'>('input');
 
   const { data: user, isLoading: userLoading } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
@@ -167,6 +172,51 @@ export default function ProfileSettingsPage() {
       });
     },
   });
+
+  // Phone change mutation
+  const changePhoneMutation = useMutation({
+    mutationFn: async (phone: string) => {
+      const response = await apiRequest("POST", "/api/auth/request-phone-change", { newPhone: phone });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Успіх",
+        description: "Запит на зміну номера надіслано. Підтвердіть номер через Telegram бот @DREAM_zakbot",
+      });
+      setPhoneChangeStep('verify');
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Помилка",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Phone verification polling
+  const { data: phoneVerificationStatus } = useQuery({
+    queryKey: ['/api/telegram/verification-status', newPhone],
+    queryFn: () => fetch(`/api/telegram/verification-status/${encodeURIComponent(newPhone)}`).then(res => res.json()),
+    refetchInterval: phoneChangeStep === 'verify' ? 2000 : false,
+    enabled: phoneChangeStep === 'verify' && newPhone.length > 0,
+  });
+
+  // Handle phone verification completion
+  React.useEffect(() => {
+    if (phoneVerificationStatus?.verified && phoneChangeStep === 'verify') {
+      setPhoneChangeStep('completed');
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      toast({
+        title: "Успіх",
+        description: "Номер телефону успішно змінено",
+      });
+      setShowPhoneChange(false);
+      setNewPhone("");
+      setPhoneChangeStep('input');
+    }
+  }, [phoneVerificationStatus, phoneChangeStep, queryClient, toast]);
 
   // Avatar upload handler
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -381,57 +431,42 @@ export default function ProfileSettingsPage() {
                         />
                       </div>
 
-                      <FormField
-                        control={profileForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white flex items-center">
-                              Email
-                              {user.isEmailVerified ? (
-                                <Badge className="ml-2 bg-green-500/20 text-green-300 border-green-300/30">
-                                  <Check className="h-3 w-3 mr-1" />
-                                  Підтверджено
-                                </Badge>
-                              ) : (
-                                <Badge className="ml-2 bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
-                                  <X className="h-3 w-3 mr-1" />
-                                  Не підтверджено
-                                </Badge>
-                              )}
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                type="email"
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
-                                placeholder="Введіть email"
-                                data-testid="input-email"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                      {/* Email - Read Only Display */}
+                      <div className="space-y-2">
+                        <Label className="text-white flex items-center">
+                          Email
+                          {user.isEmailVerified ? (
+                            <Badge className="ml-2 bg-green-500/20 text-green-300 border-green-300/30">
+                              <Check className="h-3 w-3 mr-1" />
+                              Підтверджено
+                            </Badge>
+                          ) : user.email ? (
+                            <Badge className="ml-2 bg-yellow-500/20 text-yellow-300 border-yellow-300/30">
+                              <X className="h-3 w-3 mr-1" />
+                              Не підтверджено
+                            </Badge>
+                          ) : null}
+                        </Label>
+                        <div className="p-3 bg-white/5 border border-white/20 rounded-md text-white/70">
+                          {user.email || "Не вказано"}
+                        </div>
+                        {!user.email && (
+                          <p className="text-sm text-white/60">
+                            Додайте email у вкладці "Сповіщення" для отримання інформації про новинки
+                          </p>
                         )}
-                      />
+                      </div>
 
-                      <FormField
-                        control={profileForm.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Телефон</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
-                                placeholder="+380..."
-                                data-testid="input-phone"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      {/* Phone - Read Only Display */}
+                      <div className="space-y-2">
+                        <Label className="text-white">Телефон</Label>
+                        <div className="p-3 bg-white/5 border border-white/20 rounded-md text-white/70">
+                          {user.phone || "Не вказано"}
+                        </div>
+                        <p className="text-sm text-white/60">
+                          Для зміни номера телефону перейдіть у вкладку "Безпека"
+                        </p>
+                      </div>
 
                       <Button
                         type="submit"
@@ -708,14 +743,109 @@ export default function ProfileSettingsPage() {
             <TabsContent value="security">
               <Card className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
                 <CardHeader>
-                  <CardTitle>Зміна пароля</CardTitle>
+                  <CardTitle>Безпека акаунту</CardTitle>
                   <CardDescription className="text-white/70">
-                    Оновіть свій пароль для безпеки акаунту
+                    Керуйте паролем та номером телефону вашого акаунту
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Form {...passwordForm}>
-                    <form onSubmit={passwordForm.handleSubmit((data) => changePasswordMutation.mutate(data))} className="space-y-4">
+                <CardContent className="space-y-8">
+                  {/* Phone Number Change Section */}
+                  <div className="p-4 bg-white/5 rounded-lg space-y-4">
+                    <h3 className="text-lg font-semibold text-white flex items-center">
+                      <Phone className="mr-2 h-5 w-5" />
+                      Зміна номера телефону
+                    </h3>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-white/70 text-sm">Поточний номер:</p>
+                        <p className="text-white font-medium">{user.phone || "Не вказано"}</p>
+                      </div>
+                      <Button
+                        onClick={() => setShowPhoneChange(true)}
+                        variant="outline"
+                        className="border-white/20 text-white hover:bg-white/10"
+                        data-testid="button-change-phone"
+                      >
+                        Змінити номер
+                      </Button>
+                    </div>
+
+                    {showPhoneChange && (
+                      <div className="space-y-4 border-t border-white/20 pt-4">
+                        {phoneChangeStep === 'input' && (
+                          <div className="space-y-4">
+                            <Label className="text-white">Новий номер телефону</Label>
+                            <div className="flex space-x-2">
+                              <Input
+                                value={newPhone}
+                                onChange={(e) => setNewPhone(e.target.value)}
+                                placeholder="+380..."
+                                className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                                data-testid="input-new-phone"
+                              />
+                              <Button
+                                onClick={() => changePhoneMutation.mutate(newPhone)}
+                                disabled={changePhoneMutation.isPending || !newPhone.startsWith('+380')}
+                                className="bg-blue-500 hover:bg-blue-600"
+                                data-testid="button-request-phone-change"
+                              >
+                                {changePhoneMutation.isPending ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  "Підтвердити"
+                                )}
+                              </Button>
+                            </div>
+                            <p className="text-sm text-white/70">
+                              Після зміни номера ви отримаєте повідомлення в Telegram боті @DREAM_zakbot
+                            </p>
+                          </div>
+                        )}
+
+                        {phoneChangeStep === 'verify' && (
+                          <div className="space-y-4 text-center">
+                            <div className="p-4 bg-blue-500/20 rounded-lg">
+                              <h4 className="text-white font-medium">Очікування підтвердження</h4>
+                              <p className="text-white/70 text-sm mt-2">
+                                Перейдіть у Telegram бот @DREAM_zakbot та поділіться контактом для підтвердження номера {newPhone}
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-center space-x-2">
+                              <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
+                              <span className="text-white/70">Очікування підтвердження...</span>
+                            </div>
+                            <Button
+                              onClick={() => {
+                                setShowPhoneChange(false);
+                                setNewPhone("");
+                                setPhoneChangeStep('input');
+                              }}
+                              variant="outline"
+                              className="border-white/20 text-white hover:bg-white/10"
+                              data-testid="button-cancel-phone-change"
+                            >
+                              Скасувати
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator className="bg-white/20" />
+
+                  {/* Password Change Section */}
+                  <div className="p-4 bg-white/5 rounded-lg space-y-4">
+                    <h3 className="text-lg font-semibold text-white flex items-center">
+                      <Lock className="mr-2 h-5 w-5" />
+                      Зміна пароля
+                    </h3>
+                    <p className="text-white/70 text-sm">
+                      Оновіть свій пароль для безпеки акаунту
+                    </p>
+                    
+                    <Form {...passwordForm}>
+                      <form onSubmit={passwordForm.handleSubmit((data) => changePasswordMutation.mutate(data))} className="space-y-4">
                       <FormField
                         control={passwordForm.control}
                         name="currentPassword"
@@ -787,9 +917,10 @@ export default function ProfileSettingsPage() {
                         ) : (
                           "Змінити пароль"
                         )}
-                      </Button>
-                    </form>
-                  </Form>
+                        </Button>
+                      </form>
+                    </Form>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
