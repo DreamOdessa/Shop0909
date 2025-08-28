@@ -10,6 +10,14 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 
 # Recent Changes (August 28, 2025)
 
+## Frontend Categories Display Fix - COMPLETED ✅
+- **Critical issue resolved**: Fixed categories not displaying on homepage due to React Query caching problems
+- **Type system fixes**: Updated components (categories-gallery, categories-grid, burger-menu) to use proper shared schema types  
+- **React Query optimization**: Fixed HTTP 304 caching issues by setting staleTime: 0 and proper headers
+- **Categories displaying**: All 7 categories now render correctly on homepage with proper translations
+- **API integration**: Backend API working perfectly, returning full category data with translations
+- **User interface**: Categories carousel showing proper Ukrainian names and images
+
 ## Database Migration System - COMPLETED
 - **Production-ready migrations**: Created comprehensive migration system for deployment
 - **Migration scripts**: Added migrate.ts with proper error handling for existing databases  

@@ -111,8 +111,7 @@ export function CategoriesGrid() {
     );
   }
 
-  // Debug: log categories data
-  console.log('Categories data:', { categories, isLoading, categoriesLength: categories?.length });
+
 
   return (
     <section className="py-16 bg-gray-50 relative">
