@@ -213,7 +213,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
         <Button 
           onClick={() => setAuthMode('login')}
           size="lg"
-          className="w-full bg-primary hover:bg-primary/90"
+          className="ios-button ripple w-full bg-gradient-to-r from-primary to-primary/90 h-14 text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl"
         >
           <LogIn className="mr-2 h-5 w-5" />
           Увійти в акаунт
@@ -223,7 +223,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
           onClick={() => setAuthMode('register')}
           variant="outline"
           size="lg"
-          className="w-full"
+          className="ios-button w-full h-14 text-lg font-semibold rounded-2xl border-2 shadow-lg hover:shadow-xl"
         >
           Створити новий акаунт
         </Button>
@@ -346,7 +346,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
           <Button 
             type="submit" 
-            className="w-full" 
+            className="ios-button ripple w-full h-12 text-base font-semibold rounded-2xl shadow-lg hover:shadow-xl bg-gradient-to-r from-primary to-primary/90" 
             disabled={loginMutation.isPending}
           >
             {loginMutation.isPending ? "Вхід..." : "Увійти"}
@@ -487,7 +487,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
           <Button 
             type="submit" 
-            className="w-full" 
+            className="ios-button ripple w-full h-12 text-base font-semibold rounded-2xl shadow-lg hover:shadow-xl bg-gradient-to-r from-primary to-primary/90" 
             disabled={registerMutation.isPending}
           >
             {registerMutation.isPending ? "Реєстрація..." : "Створити акаунт"}
@@ -568,7 +568,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
           <Button 
             type="submit" 
-            className="w-full" 
+            className="ios-button ripple w-full h-12 text-base font-semibold rounded-2xl shadow-lg hover:shadow-xl bg-gradient-to-r from-primary to-primary/90" 
             disabled={verifyMutation.isPending}
           >
             {verifyMutation.isPending ? "Підтвердження..." : "Підтвердити"}
@@ -581,6 +581,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
           variant="ghost"
           onClick={() => resendCodeMutation.mutate()}
           disabled={resendCodeMutation.isPending}
+          className="ios-button rounded-xl hover:bg-accent/50"
         >
           {resendCodeMutation.isPending ? "Надсилання..." : "Надіслати код повторно"}
         </Button>

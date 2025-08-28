@@ -43,12 +43,12 @@ const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
+        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-3xl border bg-background/95 backdrop-blur-xl shadow-2xl transition-transform duration-500 ease-out",
         className
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      <div className="mx-auto mt-6 h-1.5 w-[80px] rounded-full bg-muted/60 transition-colors duration-300 hover:bg-muted" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>
