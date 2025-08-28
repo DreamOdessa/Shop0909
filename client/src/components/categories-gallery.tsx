@@ -122,7 +122,7 @@ export default function CategoriesGallery() {
 
   const activeCategories = categories
     .filter(cat => cat.translations.length > 0)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
   // Duplicate categories for infinite scroll effect
   const duplicatedCategories = [...activeCategories, ...activeCategories];
