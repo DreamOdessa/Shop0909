@@ -3,25 +3,18 @@ import { useLanguage } from "@/components/language-provider";
 import { Loader2 } from "lucide-react";
 import { useRef, useEffect } from "react";
 import { useLocation } from "wouter";
+import type { Category, CategoryTranslation } from "@shared/schema";
 
-interface Category {
-  id: string;
-  slug: string;
-  imageUrl: string | null;
-  sortOrder: number;
-  translations: {
-    language: string;
-    name: string;
-    description: string | null;
-  }[];
-}
+type CategoryWithTranslations = Category & { 
+  translations: CategoryTranslation[];
+};
 
 export default function CategoriesGallery() {
   const { language, t } = useLanguage();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [, navigate] = useLocation();
 
-  const { data: categories, isLoading } = useQuery<Category[]>({
+  const { data: categories, isLoading } = useQuery<CategoryWithTranslations[]>({
     queryKey: ['/api/categories'],
   });
 

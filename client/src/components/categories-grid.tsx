@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
+import type { Category, CategoryTranslation } from "@shared/schema";
+
+type CategoryWithTranslations = Category & { 
+  translations: CategoryTranslation[];
+};
 
 export function CategoriesGrid() {
   const { language, t } = useLanguage();
@@ -19,7 +24,7 @@ export function CategoriesGrid() {
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
 
-  const { data: categories, isLoading } = useQuery({
+  const { data: categories, isLoading } = useQuery<CategoryWithTranslations[]>({
     queryKey: ["/api/categories", { lang: language }],
   });
 

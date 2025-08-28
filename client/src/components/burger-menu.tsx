@@ -2,15 +2,11 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { X } from 'lucide-react';
-interface CategoryWithTranslations {
-  id: string;
-  slug: string;
-  translations?: Array<{
-    language: string;
-    name: string;
-    description?: string;
-  }>;
-}
+import type { Category, CategoryTranslation } from "@shared/schema";
+
+type CategoryWithTranslations = Category & { 
+  translations: CategoryTranslation[];
+};
 
 interface BurgerMenuProps {
   isOpen: boolean;
