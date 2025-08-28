@@ -15,6 +15,13 @@
       "when": 1756056434621,
       "tag": "0001_happy_fantastic_four",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1756341366583,
+      "tag": "0002_lucky_ben_grimm",
+      "breakpoints": true
     }
   ]
 }
