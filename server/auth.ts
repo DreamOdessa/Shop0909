@@ -19,6 +19,9 @@ const scryptAsync = promisify(scrypt);
 
 // Password hashing
 async function hashPassword(password: string): Promise<string> {
+  if (!password) {
+    throw new Error("Password is required for hashing");
+  }
   const salt = randomBytes(16).toString("hex");
   const buf = (await scryptAsync(password, salt, 64)) as Buffer;
   return `${buf.toString("hex")}.${salt}`;
@@ -197,8 +200,8 @@ export function setupAuth(app: Express) {
       const verificationCode = generateVerificationCode();
       const verificationExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-      // Hash password
-      const hashedPassword = await hashPassword(password);
+      // Hash password only if provided
+      const hashedPassword = password ? await hashPassword(password) : null;
       
       // Role is always "user" for phone registration
       const role = "user";
