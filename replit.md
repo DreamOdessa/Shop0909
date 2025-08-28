@@ -19,11 +19,13 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 - **Clean database**: Removed test categories - user will create own categories via admin panel
 - **Deployment preparation**: Created scripts/deploy.sh and DEPLOY-INSTRUCTIONS.md for conflict resolution
 
-## Deployment Conflict Resolution - NEW ✅
-- **Issue identified**: Drizzle migration conflicts with unique constraints during deployment
-- **Solution created**: Force push with `npm run db:push --force` resolves schema conflicts
-- **Safe data handling**: Confirmed that dropping test data during deployment is safe
-- **Documentation**: Complete DEPLOY-INSTRUCTIONS.md with troubleshooting guide
+## Deployment Fixes - COMPLETED ✅
+- **Telegram bot startup fixed**: Bot now starts after server initialization to prevent blocking
+- **Production URL handling**: Bot correctly uses production domains and custom domains
+- **Error handling improved**: Bot failures won't crash deployment
+- **Environment detection**: Better production vs development configuration
+- **Non-blocking initialization**: Server starts immediately, bot initializes with delay
+- **Documentation**: Created DEPLOY-FIX.md with deployment improvements
 
 # Previous Changes (August 27, 2025)
 

@@ -79,7 +79,13 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
     
-    // Start Telegram bot after server is ready
-    startTelegramBot();
+    // Start Telegram bot after server is ready, but don't block deployment
+    setTimeout(() => {
+      try {
+        startTelegramBot();
+      } catch (error) {
+        console.error('Failed to start Telegram bot:', error);
+      }
+    }, 2000);
   });
 })();

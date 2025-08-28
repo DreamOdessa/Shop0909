@@ -102,12 +102,15 @@ async function processUpdate(update: TelegramUpdate) {
     
     try {
       // Check if user exists with this phone
-      const checkUrl = `http://localhost:5000/api/telegram/check-phone/${encodeURIComponent(formattedPhone)}`;
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? (process.env.CUSTOM_DOMAIN || `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`)
+        : 'http://localhost:5000';
+      const checkUrl = `${baseUrl}/api/telegram/check-phone/${encodeURIComponent(formattedPhone)}`;
       const checkResponse = await makeRequest(checkUrl);
       
       if (checkResponse.success) {
         // Auto-verify via contact
-        const verifyResponse = await makeRequest('http://localhost:5000/api/telegram/verify-contact', {
+        const verifyResponse = await makeRequest(`${baseUrl}/api/telegram/verify-contact`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -151,6 +154,12 @@ async function pollUpdates() {
     }
   } catch (error) {
     console.error(`❌ [Bot] Polling error:`, error);
+    
+    // If we get network errors in production, reduce polling frequency
+    if (process.env.NODE_ENV === 'production') {
+      setTimeout(pollUpdates, 10000); // 10 seconds instead of 2
+      return;
+    }
   }
   
   // Continue polling
@@ -159,5 +168,11 @@ async function pollUpdates() {
 
 export function startTelegramBot() {
   console.log('🤖 [Bot] Starting Telegram bot...');
-  pollUpdates();
+  
+  // Start bot with error handling
+  try {
+    pollUpdates();
+  } catch (error) {
+    console.error('❌ [Bot] Failed to start:', error);
+  }
 }
