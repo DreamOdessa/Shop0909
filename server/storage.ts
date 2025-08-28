@@ -231,7 +231,7 @@ export class DatabaseStorage implements IStorage {
         acc[category.id] = { ...category, translations: [] };
       }
 
-      if (translation && (!language || translation.language === language)) {
+      if (translation) {
         acc[category.id].translations!.push(translation);
       }
 
