@@ -118,12 +118,12 @@ export function Cart({ language }: CartProps) {
     <>
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="sm" className="ios-button ripple relative rounded-2xl border-2 hover:border-primary/50 shadow-lg hover:shadow-xl backdrop-blur-sm">
-            <ShoppingCart className="h-5 w-5" />
+          <Button variant="outline" size="sm" className="relative">
+            <ShoppingCart className="h-4 w-4" />
             {cartItemsCount > 0 && (
               <Badge 
                 variant="destructive" 
-                className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 flex items-center justify-center text-xs bg-gradient-to-br from-red-500 to-red-600 border-2 border-white shadow-lg animate-pulse"
+                className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
               >
                 {cartItemsCount}
               </Badge>
@@ -184,7 +184,7 @@ export function Cart({ language }: CartProps) {
                             <Button
                               variant="outline"
                               size="icon"
-                              className="ios-button h-8 w-8 rounded-xl shadow-sm hover:shadow-md"
+                              className="h-8 w-8"
                               onClick={() => updateQuantity(item.id, item.quantity - 1)}
                             >
                               <Minus className="h-3 w-3" />
@@ -199,7 +199,7 @@ export function Cart({ language }: CartProps) {
                             <Button
                               variant="outline"
                               size="icon"
-                              className="ios-button h-8 w-8 rounded-xl shadow-sm hover:shadow-md"
+                              className="h-8 w-8"
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
                             >
                               <Plus className="h-3 w-3" />
@@ -207,7 +207,7 @@ export function Cart({ language }: CartProps) {
                             <Button
                               variant="outline"
                               size="icon"
-                              className="ios-button h-8 w-8 rounded-xl shadow-sm hover:shadow-md hover:border-red-300 hover:text-red-500"
+                              className="h-8 w-8"
                               onClick={() => removeItem(item.id)}
                             >
                               <Trash2 className="h-3 w-3" />
@@ -232,7 +232,7 @@ export function Cart({ language }: CartProps) {
                   <div className="space-y-2">
                     <Button
                       onClick={() => setOrderModalOpen(true)}
-                      className="ios-button ripple w-full rounded-2xl h-12 text-base font-semibold shadow-lg hover:shadow-xl bg-gradient-to-r from-primary to-primary/90"
+                      className="w-full"
                       disabled={cartItems.length === 0}
                     >
                       {t('checkout')}
@@ -240,7 +240,7 @@ export function Cart({ language }: CartProps) {
                     <Button
                       variant="outline"
                       onClick={clearCart}
-                      className="ios-button w-full rounded-2xl h-10 border-2 hover:border-red-300 hover:text-red-500"
+                      className="w-full"
                       disabled={cartItems.length === 0}
                     >
                       {t('clear_cart')}

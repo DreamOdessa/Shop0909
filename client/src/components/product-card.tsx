@@ -171,10 +171,9 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
 
   return (
     <div 
-      className="card-hover bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl hover:shadow-2xl overflow-hidden group border border-gray-100/50 transition-all duration-500 ease-out transform hover:scale-[1.02] hover:-translate-y-2 active:scale-[0.98]"
+      className="card-hover bg-white rounded-3xl shadow-lg overflow-hidden group border border-gray-100"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      style={{ willChange: 'transform, box-shadow' }}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
@@ -191,13 +190,11 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
           size="sm"
           onClick={handleLikeClick}
           disabled={likeMutation.isPending}
-          className="ios-button ripple absolute top-4 right-4 w-12 h-12 bg-white/95 hover:bg-white backdrop-blur-xl rounded-2xl p-0 flex items-center justify-center shadow-lg hover:shadow-xl border border-white/20"
+          className="absolute top-4 right-4 w-10 h-10 bg-white/90 hover:bg-white rounded-full p-0 flex items-center justify-center transition-all duration-300 hover:scale-110"
         >
           <Heart 
-            className={`h-6 w-6 transition-all duration-300 ${
-              isLiked 
-                ? 'fill-red-500 text-red-500 scale-110' 
-                : 'text-gray-600 hover:text-red-500 hover:scale-110'
+            className={`h-5 w-5 transition-colors ${
+              isLiked ? 'fill-accent text-accent' : 'text-gray-600 hover:text-accent'
             }`}
           />
         </Button>
@@ -205,8 +202,8 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
 
 
         {/* Price badge */}
-        <div className="absolute bottom-4 left-4 glass rounded-2xl px-6 py-3 shadow-lg border border-white/30">
-          <span className="text-base font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+        <div className="absolute bottom-4 left-4 bg-white/95 rounded-full px-4 py-2 backdrop-blur-sm">
+          <span className="text-sm font-bold text-primary">
             ₴{(currentPrice * quantity).toFixed(2)}
           </span>
         </div>
@@ -230,7 +227,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
               <button
                 key={pkg}
                 onClick={() => setSelectedPackage(pkg)}
-                className={`ios-button ripple px-3 py-2 rounded-xl border text-xs font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-sm hover:shadow-md ${
+                className={`px-2 py-1 rounded-md border text-xs font-medium transition-all duration-200 ${
                   selectedPackage === pkg
                     ? 'border-primary bg-primary text-white'
                     : 'border-gray-200 bg-white text-gray-700 hover:border-primary'

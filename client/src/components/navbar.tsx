@@ -94,7 +94,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             {/* Language Switcher */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="ios-button flex items-center space-x-1 rounded-2xl shadow-lg hover:shadow-xl backdrop-blur-sm">
+                <Button variant="ghost" size="sm" className="flex items-center space-x-1">
                   <span className="uppercase">{language}</span>
                   <ChevronDown className="h-3 w-3" />
                 </Button>
@@ -120,13 +120,13 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
               variant="ghost"
               size="sm"
               onClick={onFavoritesOpen}
-              className="ios-button relative text-gray-700 hover:text-accent rounded-2xl shadow-lg hover:shadow-xl backdrop-blur-sm"
+              className="relative text-gray-700 hover:text-accent"
             >
               <Heart className="h-5 w-5" />
               {Array.isArray(likedProducts) && likedProducts.length > 0 && (
                 <Badge 
                   variant="destructive" 
-                  className="absolute -top-2 -right-2 h-6 w-6 p-0 flex items-center justify-center text-xs bg-gradient-to-br from-red-500 to-red-600 border-2 border-white shadow-lg animate-pulse rounded-full"
+                  className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
                 >
                   {likedProducts.length}
                 </Badge>
@@ -136,13 +136,13 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             {/* Burger Menu Button */}
             <button
               onClick={onMenuToggle}
-              className="burger-menu-btn w-10 h-10 sm:w-12 sm:h-12 rounded-2xl hover:bg-orange-50/80 active:bg-orange-100/60 backdrop-blur-sm transition-all duration-300 ease-out flex items-center justify-center transform hover:scale-105 active:scale-95 shadow-sm hover:shadow-lg"
+              className="burger-menu-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:bg-orange-50 transition-all duration-300 flex items-center justify-center"
               aria-label="Меню категорій"
             >
-              <div className="burger-lines relative w-5 h-5 sm:w-6 sm:h-6">
-                <span className="burger-line absolute left-0 w-5 sm:w-6 h-0.5 bg-orange-600 rounded-full transition-all duration-300 ease-out top-1.5 transform-gpu"></span>
-                <span className="burger-line absolute left-0 w-5 sm:w-6 h-0.5 bg-orange-600 rounded-full transition-all duration-300 ease-out top-2.5 transform-gpu"></span>
-                <span className="burger-line absolute left-0 w-5 sm:w-6 h-0.5 bg-orange-600 rounded-full transition-all duration-300 ease-out top-3.5 transform-gpu"></span>
+              <div className="burger-lines relative w-4 h-4 sm:w-5 sm:h-5">
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-1"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-2"></span>
+                <span className="burger-line absolute left-0 w-4 sm:w-5 h-0.5 bg-orange-600 transition-all duration-300 top-3"></span>
               </div>
             </button>
 
@@ -150,7 +150,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="ios-button rounded-2xl shadow-lg hover:shadow-xl backdrop-blur-sm">
+                  <Button variant="ghost" size="sm">
                     <User className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -173,7 +173,7 @@ export function Navbar({ onAuthOpen, onFavoritesOpen, onMenuToggle }: NavbarProp
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button variant="ghost" size="sm" onClick={onAuthOpen} className="ios-button rounded-2xl shadow-lg hover:shadow-xl backdrop-blur-sm">
+              <Button variant="ghost" size="sm" onClick={onAuthOpen}>
                 <User className="h-5 w-5" />
               </Button>
             )}
