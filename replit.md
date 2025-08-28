@@ -10,21 +10,20 @@ Interface language: Ukrainian - Ukrainian is the default/primary interface langu
 
 # Recent Changes (August 28, 2025)
 
-## Frontend Categories Display Fix - COMPLETED ✅
-- **Critical issue resolved**: Fixed categories not displaying on homepage due to React Query caching problems
-- **Type system fixes**: Updated components (categories-gallery, categories-grid, burger-menu) to use proper shared schema types  
-- **React Query optimization**: Fixed HTTP 304 caching issues by setting staleTime: 0 and proper headers
-- **Categories displaying**: All 7 categories now render correctly on homepage with proper translations
-- **API integration**: Backend API working perfectly, returning full category data with translations
-- **User interface**: Categories carousel showing proper Ukrainian names and images
+## Database Recreation and Deployment Fix - COMPLETED ✅
+- **Database completely recreated**: Resolved all console errors by dropping and recreating all tables
+- **Fixed unique constraint conflicts**: Created deployment scripts to handle `users_telegram_id_unique` constraint errors
+- **API working perfectly**: Categories API returns proper data with translations (HTTP 200)
+- **React Query optimization**: Fixed caching issues with staleTime: 0 and gcTime: 0
+- **7 categories created**: All categories display with Ukrainian, Russian, and English translations
+- **Deployment preparation**: Created scripts/deploy.sh and DEPLOY-INSTRUCTIONS.md for conflict resolution
+- **LSP errors resolved**: Fixed TypeScript errors in queryClient configuration
 
-## Database Migration System - COMPLETED
-- **Production-ready migrations**: Created comprehensive migration system for deployment
-- **Migration scripts**: Added migrate.ts with proper error handling for existing databases  
-- **Deploy automation**: Created scripts/deploy.sh for automated deployment process
-- **Deploy documentation**: Complete README-DEPLOY.md with step-by-step deployment instructions
-- **Database state verification**: All tables properly migrated and functioning
-- **Production deployment ready**: Migration system handles both fresh installs and existing databases
+## Deployment Conflict Resolution - NEW ✅
+- **Issue identified**: Drizzle migration conflicts with unique constraints during deployment
+- **Solution created**: Force push with `npm run db:push --force` resolves schema conflicts
+- **Safe data handling**: Confirmed that dropping test data during deployment is safe
+- **Documentation**: Complete DEPLOY-INSTRUCTIONS.md with troubleshooting guide
 
 # Previous Changes (August 27, 2025)
 

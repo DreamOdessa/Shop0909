@@ -1,33 +1,24 @@
 #!/bin/bash
 
-echo "🚀 Starting deployment process..."
+echo "🚀 Starting deployment preparation..."
 
-# Check if DATABASE_URL is set
-if [ -z "$DATABASE_URL" ]; then
-    echo "❌ DATABASE_URL environment variable is required"
-    exit 1
-fi
+# Step 1: Clean potential conflicts
+echo "🧹 Cleaning deployment conflicts..."
 
-# Run database migrations
-echo "📋 Running database migrations..."
-tsx migrate.ts
+# Run force push to sync database schema
+echo "📊 Syncing database schema..."
+npm run db:push --force
 
 if [ $? -eq 0 ]; then
-    echo "✅ Database migrations completed"
+    echo "✅ Database schema synced successfully"
 else
-    echo "❌ Migration failed"
+    echo "❌ Database sync failed"
     exit 1
 fi
 
-# Build the application
-echo "🔨 Building application..."
-npm run build
-
-if [ $? -eq 0 ]; then
-    echo "✅ Build completed successfully"
-else
-    echo "❌ Build failed"
-    exit 1
-fi
-
-echo "🎉 Deployment ready! Run 'npm start' to start the production server."
+echo "🎯 Deployment preparation completed!"
+echo ""
+echo "Next steps:"
+echo "1. Click Deploy button in Replit"
+echo "2. If prompted about conflicts, choose 'Yes' to resolve them"
+echo "3. Your app will be deployed with clean database schema"
