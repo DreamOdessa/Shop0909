@@ -28,13 +28,7 @@ export function CategoriesGrid() {
     queryKey: ["/api/categories", { lang: language }],
   });
 
-  // Debug logging
-  console.log('CategoriesGrid:', { 
-    isLoading, 
-    categoriesCount: categories?.length, 
-    firstCategory: categories?.[0],
-    language 
-  });
+
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();

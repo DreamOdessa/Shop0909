@@ -47,6 +47,9 @@ export const getQueryFn: <T>(options: {
 
     const res = await fetch(url, {
       credentials: "include",
+      headers: {
+        'Cache-Control': 'no-cache',
+      },
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
@@ -63,7 +66,7 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
+      staleTime: 0, // Disable stale time to always fetch fresh data
       retry: false,
     },
     mutations: {
