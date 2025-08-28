@@ -256,7 +256,7 @@ export function Cart({ language }: CartProps) {
       {orderModalOpen && (
         <OrderModal
           open={orderModalOpen}
-          onClose={() => setOrderModalOpen(false)}
+          onOpenChange={setOrderModalOpen}
           cartItems={cartItems}
           onSubmit={handleOrderSubmit}
           language={language}

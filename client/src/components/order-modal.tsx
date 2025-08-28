@@ -15,9 +15,12 @@ interface OrderModalProps {
   onOpenChange: (open: boolean) => void;
   productId?: string;
   availablePackages?: string[];
+  cartItems?: any[];
+  onSubmit?: () => void;
+  language?: string;
 }
 
-export function OrderModal({ open, onOpenChange, productId, availablePackages = ['50г', '100г', '500г', '1кг'] }: OrderModalProps) {
+export function OrderModal({ open, onOpenChange, productId, availablePackages = ['50г', '100г', '500г', '1кг'], cartItems, onSubmit, language }: OrderModalProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [formData, setFormData] = useState({

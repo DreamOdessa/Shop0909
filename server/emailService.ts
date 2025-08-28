@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 
 export class EmailService {
-  private transporter: nodemailer.Transporter;
+  private transporter!: nodemailer.Transporter;
 
   constructor() {
     // Configure transporter based on environment

@@ -66,7 +66,7 @@ async function upsertUser(
   const email = claims["email"];
   const role = isAdmin(email) ? "admin" : "user";
   
-  await storage.upsertUser({
+  await storage.createUser({
     id: claims["sub"],
     email: email,
     firstName: claims["first_name"],
@@ -91,7 +91,7 @@ export async function setupAuth(app: Express) {
     const user = {};
     updateUserSession(user, tokens);
     await upsertUser(tokens.claims());
-    verified(null, user);
+    verified(null, user as any);
   };
 
   for (const domain of process.env
